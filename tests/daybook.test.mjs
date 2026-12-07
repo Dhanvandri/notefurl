@@ -21,7 +21,7 @@ test('single-file offline app has no required external scripts or stylesheets', 
 });
 
 test('inline browser JavaScript passes syntax validation', () => {
-  assert.doesNotThrow(() => new Script(script, { filename: 'daybook-inline.js' }));
+  assert.doesNotThrow(() => new Script(script, { filename: 'notefurl-inline.js' }));
 });
 
 test('all referenced document IDs exist in the page', () => {
