@@ -1,10 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('daybookDesktop', {
-  load: () => ipcRenderer.invoke('daybook:load'),
-  save: (records) => ipcRenderer.invoke('daybook:save', records),
-  exportFile: (kind, date, data) => ipcRenderer.invoke('daybook:export', kind, date, data),
+contextBridge.exposeInMainWorld('notefurlDesktop', {
+  load: () => ipcRenderer.invoke('notefurl:load'),
+  save: (records) => ipcRenderer.invoke('notefurl:save', records),
+  exportFile: (kind, date, data) => ipcRenderer.invoke('notefurl:export', kind, date, data),
   onReminders: (listener) => {
-    ipcRenderer.on('daybook:reminders', (_event, titles) => listener(titles));
+    ipcRenderer.on('notefurl:reminders', (_event, titles) => listener(titles));
   },
 });

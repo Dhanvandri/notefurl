@@ -25,7 +25,7 @@ function textField(value, limit) {
 
 function cleanRecord(record) {
   if (!record || typeof record.id !== 'string' || record.id.length >= 150 || !validDate(record.date)) {
-    throw new Error('Invalid Daybook record');
+    throw new Error('Invalid Notefurl record');
   }
   return {
     id: record.id,
@@ -37,26 +37,26 @@ function cleanRecord(record) {
 
 function validateRecords(data) {
   if (!Array.isArray(data?.entries) || !Array.isArray(data.reminders)) {
-    throw new Error('Invalid Daybook data');
+    throw new Error('Invalid Notefurl data');
   }
   const entries = data.entries.map(entry => {
     const common = cleanRecord(entry);
     if (!textField(entry.text, 3000) || !CATEGORIES.includes(entry.category) ||
         (entry.time !== '' && !validTime(entry.time))) {
-      throw new Error('Invalid Daybook activity');
+      throw new Error('Invalid Notefurl activity');
     }
     return { ...common, text: entry.text, category: entry.category, time: entry.time };
   });
   const reminders = data.reminders.map(reminder => {
     const common = cleanRecord(reminder);
     if (!textField(reminder.title, 160) || !validTime(reminder.time) || !REPEATS.includes(reminder.repeat)) {
-      throw new Error('Invalid Daybook reminder');
+      throw new Error('Invalid Notefurl reminder');
     }
     return { ...common, title: reminder.title, time: reminder.time, repeat: reminder.repeat };
   });
   const records = { entries, reminders };
   if (Buffer.byteLength(JSON.stringify(records)) > MAX_RECORD_BYTES) {
-    throw new Error('Daybook data exceeds the local storage limit');
+    throw new Error('Notefurl data exceeds the local storage limit');
   }
   return records;
 }
@@ -95,7 +95,7 @@ async function openStore(file) {
     const loaded = JSON.parse(await fs.readFile(file, 'utf8'));
     if (loaded?.version !== 1 || !loaded.fired || Array.isArray(loaded.fired) ||
         typeof loaded.fired !== 'object' || !Object.values(loaded.fired).every(Number.isFinite)) {
-      throw new Error('Invalid Daybook data file');
+      throw new Error('Invalid Notefurl data file');
     }
     current = { version: 1, ...validateRecords(loaded), fired: loaded.fired };
   } catch (error) {

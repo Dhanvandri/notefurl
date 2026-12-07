@@ -1,12 +1,12 @@
 {
-  "name": "daybook-desktop",
-  "version": "2.1.1",
+  "name": "notefurl-desktop",
+  "version": "2.2.0",
   "private": true,
-  "description": "Daybook offline activity calendar and reminders",
+  "description": "Notefurl offline activity calendar and reminders",
   "author": {
-    "name": "Daybook"
+    "name": "Notefurl"
   },
-  "productName": "Daybook",
+  "productName": "Notefurl",
   "main": "desktop/main.cjs",
   "engines": {
     "node": ">=24"
@@ -31,7 +31,7 @@
       "desktop/**",
       "index.html"
     ],
-    "artifactName": "Daybook-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Notefurl-${version}-${os}-${arch}.${ext}",
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico"

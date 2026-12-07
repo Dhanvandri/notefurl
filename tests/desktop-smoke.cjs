@@ -1,15 +1,31 @@
 const assert = require('node:assert/strict');
-const { mkdtempSync, rmSync } = require('node:fs');
+const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
 const { readFile } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { setTimeout: pause } = require('node:timers/promises');
 const { app, BrowserWindow, dialog } = require('electron');
 
-const profile = mkdtempSync(join(tmpdir(), 'daybook-electron-'));
-const dataFile = join(profile, 'daybook-data.json');
+const profile = mkdtempSync(join(tmpdir(), 'notefurl-electron-'));
+const legacyProfile = join(profile, 'Daybook');
+const dataFile = join(legacyProfile, 'daybook-data.json');
 const state = async () => JSON.parse(await readFile(dataFile, 'utf8'));
-app.setPath('userData', profile);
+mkdirSync(legacyProfile);
+writeFileSync(dataFile, JSON.stringify({
+  version: 1,
+  entries: [{
+    id: 'seed-reunion-2026-11-22', date: '2026-11-22', category: 'Personal', time: '',
+    text: 'Caught up with an old friend. We talked for hours and forgot our coffee had gone cold.',
+  }],
+  reminders: [{
+    id: 'legacy-reminder', title: 'An existing reminder', date: '2099-01-01', time: '10:00', repeat: 'daily',
+  }],
+  fired: {},
+}));
+app.name = 'Notefurl';
+mkdirSync(join(profile, app.name));
+app.setPath('appData', profile);
+app.setPath('userData', join(profile, app.name));
 
 let exportPath;
 dialog.showSaveDialog = async () => ({ canceled: false, filePath: exportPath });
@@ -47,7 +63,7 @@ async function smoke() {
     '(' + fn.toString() + ')(' + (value === undefined ? '' : JSON.stringify(value)) + ')',
   );
   const calendarReady = () => evaluate(() => Boolean(
-    document.querySelector('#calendarGrid button') && window.daybookDesktop,
+    document.querySelector('#calendarGrid button') && window.notefurlDesktop,
   ));
   await until(calendarReady, 'the activity calendar');
   assert.equal((await state()).entries[0].text, 'Caught up with an old friend. We talked for hours and forgot our coffee had gone cold.');
@@ -101,6 +117,11 @@ async function smoke() {
       return data.length && data;
     }, 'the ' + kind + ' export');
     assert.match(contents, result);
+    if (kind === 'json') {
+      const backup = JSON.parse(contents);
+      assert.equal(backup.app, 'Notefurl');
+      assert.ok(backup.reminders.some(reminder => reminder.id === 'legacy-reminder'));
+    }
   }
 
   const backup = {
@@ -130,17 +151,17 @@ async function smoke() {
   window.reload();
   await reloaded;
   await until(calendarReady, 'the reloaded calendar');
-  const restored = await evaluate(async () => (await window.daybookDesktop.load()).records);
+  const restored = await evaluate(async () => (await window.notefurlDesktop.load()).records);
   assert.equal(restored.entries.length, 2);
-  assert.equal(restored.reminders.length, 1);
+  assert.equal(restored.reminders.length, 2);
 }
 
 const deadline = setTimeout(() => {
-  console.error('Daybook desktop smoke test exceeded 50 seconds');
+  console.error('Notefurl desktop smoke test exceeded 50 seconds');
   app.exit(1);
 }, 50_000);
 app.whenReady().then(smoke).then(() => {
-  console.log('Daybook Electron smoke test passed');
+  console.log('Notefurl Electron smoke test passed');
   app.quit();
 }).catch(error => {
   console.error(error);

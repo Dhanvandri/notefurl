@@ -1,4 +1,4 @@
-name: Build Daybook Desktop
+name: Build Notefurl Desktop
 
 on:
   push:
@@ -10,6 +10,11 @@ on:
       - 'README.md'
       - 'docs/**'
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish verified installers as a GitHub release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,11 +60,48 @@ jobs:
       - name: Test Electron on Windows and macOS
         if: runner.os != 'Linux'
         run: npm run smoke
-      - name: Package Daybook
+      - name: Package Notefurl
         run: npm run dist -- --${{ matrix.arch }}
       - name: Upload installer
         uses: actions/upload-artifact@v6
         with:
-          name: Daybook-${{ matrix.platform }}-${{ matrix.arch }}
+          name: Notefurl-${{ matrix.platform }}-${{ matrix.arch }}
           path: dist/*${{ matrix.artifact }}
           if-no-files-found: error
+
+  release:
+    name: Publish Notefurl release
+    needs: desktop
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Notefurl-*
+          path: packages
+          merge-multiple: true
+      - name: Verify packages and publish
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          cd packages
+          installers=(
+            "Notefurl-$version-win-x64.exe"
+            "Notefurl-$version-linux-x86_64.AppImage"
+            "Notefurl-$version-mac-arm64.dmg"
+            "Notefurl-$version-mac-x64.dmg"
+          )
+          for installer in "${installers[@]}"; do
+            test -s "$installer"
+          done
+          sha256sum "${installers[@]}" > SHA256SUMS.txt
+          gh release create "v$version" "${installers[@]}" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Notefurl $version" \
+            --notes 'Notefurl continues Daybook’s offline journal. Existing activities, reminders, and older JSON backups remain compatible. Windows packages are unsigned. macOS packages use ad hoc signatures and lack Apple notarization.'

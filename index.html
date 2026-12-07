@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>Daybook 2.1.1 — Activity Calendar & Reminders</title>
+  <title>Notefurl 2.2.0 — Activity Calendar & Reminders</title>
   <style>
     :root {
       --bg: #f5f5f2; --paper:#ffffff; --paper2:#fbfbf9; --line:#e9e9e3;
@@ -207,7 +207,7 @@
 <body>
   <div class="app">
     <aside class="sidebar">
-      <div class="brand" aria-label="Daybook home"><div class="brand-mark">✳</div><div><div class="brand-title">daybook.</div><div class="brand-sub">Activities & reminders</div></div></div>
+      <div class="brand" aria-label="Notefurl home"><div class="brand-mark">✳</div><div><div class="brand-title">notefurl.</div><div class="brand-sub">Activities & reminders</div></div></div>
       <nav aria-label="App navigation"><p class="section-label">Workspace</p><button class="side-link active" id="sideCalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg>Activity calendar</button><button class="side-link" id="sideToday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18M5 3v4m14-4v4M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/><path d="m9 15 2 2 4-4"/></svg>Jump to today</button></nav>
       <div class="sidebar-bottom"><div class="private-card"><b>🔒 Private, by default</b>Your notes and reminders stay <span id="dataLocation">in this browser on this device</span>. Use a JSON backup to move to another device.</div><div class="side-footer">Made for the moments that matter</div></div>
     </aside>
@@ -217,7 +217,7 @@
       <div class="dashboard"><section class="card cal-card" aria-label="Monthly calendar"><div class="cal-header"><h2 class="cal-title" id="monthLabel"></h2><div class="cal-nav"><button class="icon-btn" id="prevMonth" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button><button class="button small" id="todayBtn">Today</button><button class="icon-btn" id="nextMonth" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="weekdays" aria-hidden="true"><span class="weekday">Mon</span><span class="weekday">Tue</span><span class="weekday">Wed</span><span class="weekday">Thu</span><span class="weekday">Fri</span><span class="weekday">Sat</span><span class="weekday">Sun</span></div><div class="cal-grid" id="calendarGrid" aria-label="Choose a date"></div><div class="cal-foot"><span class="legend-dot"></span>Green counts show activities; orange bells show reminders</div></section>
       <section class="card day-card" aria-label="Selected date's activities"><div class="day-head"><div class="day-date-label">Your day in review</div><h2 class="day-heading" id="selectedDayHeading"></h2><div class="day-sub" id="selectedDaySub"></div></div><div class="entry-container" id="entries" aria-live="polite"></div><div class="composer"><h3 class="composer-title" id="formHeading">+ Add an activity for this date</h3><form id="entryForm"><label class="field-label" for="activityText">What did you do?</label><textarea class="field" id="activityText" maxlength="3000" placeholder="e.g. Practiced SQL joins, worked on a pipeline, went for a walk…" required></textarea><div class="form-row"><div><label class="field-label" for="activityCategory">Category</label><select class="field" id="activityCategory"><option value="Learning">📚 Learning</option><option value="Work">💻 Work</option><option value="Personal">🌻 Personal</option><option value="Health">♡ Health</option><option value="Other">◌ Other</option></select></div><div><label class="field-label" for="activityTime">Time (optional)</label><input class="field" type="time" id="activityTime" /></div></div><div class="form-actions"><button class="button" type="button" id="cancelEdit" hidden>Cancel edit</button><button class="button primary" id="saveEntry" type="submit">+ Add activity</button></div></form></div></section></div>
 
-      <section class="card remind-card" aria-label="Daybook reminders">
+      <section class="card remind-card" aria-label="Notefurl reminders">
         <div class="remind-heading">
           <div><h2 class="remind-title">⏰ Reminders for <span id="reminderDayLabel"></span></h2><p class="remind-sub">One-time or repeating reminders. Select any date above to review its alerts.</p></div>
           <button class="button small" id="enableAlerts" type="button">Enable browser alerts</button>
@@ -235,7 +235,7 @@
             <div class="form-actions"><button type="button" class="button small" id="cancelReminder" hidden>Cancel edit</button><button class="button primary small" type="submit" id="saveReminder">+ Save reminder</button></div>
           </form>
         </div>
-        <p class="remind-note" id="reminderNote"><strong>For reliable alerts after closing the app:</strong> choose “Calendar (.ics)” and import the file into your device’s calendar with notifications enabled. Calendar apps differ in how they handle imported alarms. Browser notifications only work when supported and while Daybook is open; no cloud sync is included.</p>
+        <p class="remind-note" id="reminderNote"><strong>For reliable alerts after closing the app:</strong> choose “Calendar (.ics)” and import the file into your device’s calendar with notifications enabled. Calendar apps differ in how they handle imported alarms. Browser notifications only work when supported and while Notefurl is open; no cloud sync is included.</p>
       </section>
       <section class="card search-area" aria-label="Search logged activities"><h2 class="search-title">Find something you recorded</h2><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" class="field search-input" type="search" placeholder="Search across all your days…" aria-label="Search activities" /></div><div id="searchResults" class="search-results" aria-live="polite"></div></section>
       <p class="privacy-note" id="privacyNote"><strong>Offline & private:</strong> This file works without internet in modern browsers. Activities and reminders are stored separately in this browser, not synced across devices. Use <strong>Save backup</strong> and <strong>Import</strong> to transfer data. Mobile file viewers may restrict storage; import a backup in a regular browser if needed.</p>
@@ -245,7 +245,8 @@
   <script>
     (async () => {
       'use strict';
-      const desktop = window.daybookDesktop;
+      const desktop = window.notefurlDesktop;
+      // Existing browser profiles use these storage keys.
       const STORE_KEY = 'daybook.activity-calendar.v1';
       const REMINDER_STORE_KEY = 'daybook.reminders.v2';
       const FIRED_STORE_KEY = 'daybook.reminders.fired.v2';
@@ -368,21 +369,21 @@
         }catch{toast('Could not save this file. Choose a writable location and try again.');}
       }
       $('exportBtn').addEventListener('click',()=>{
-        const data=JSON.stringify({app:'Daybook',version:2,exportedAt:new Date().toISOString(),entries,reminders},null,desktop?0:2);
-        exportDownload(data,'application/json','json','daybook-backup','Backup saved.');
+        const data=JSON.stringify({app:'Notefurl',version:2,exportedAt:new Date().toISOString(),entries,reminders},null,desktop?0:2);
+        exportDownload(data,'application/json','json','notefurl-backup','Backup saved.');
       });
       const csvCell=(value)=>'"'+String(value??'').replace(/"/g,'""')+'"';
       $('csvBtn').addEventListener('click',()=>{
         const lines=[['Date','Time','Category','Activity'].map(csvCell).join(',')];
         entries.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)).forEach(e=>lines.push([e.date,e.time,e.category,e.text].map(csvCell).join(',')));
-        exportDownload('\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8','csv','daybook-activities','CSV exported.');
+        exportDownload('\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8','csv','notefurl-activities','CSV exported.');
       });
       $('importBtn').addEventListener('click',()=>$('importFile').click());
       $('importFile').addEventListener('change',async event=>{
         const file=event.target.files?.[0];event.target.value='';if(!file)return;
         if(file.size>15_000_000){toast('Backup file is too large.');return;}
         try{
-          const obj=JSON.parse(await file.text());if(obj.app!=='Daybook'||![1,2].includes(obj.version)||!Array.isArray(obj.entries))throw new Error('Not a Daybook backup');
+          const obj=JSON.parse(await file.text());if(!['Notefurl','Daybook'].includes(obj?.app)||![1,2].includes(obj.version)||!Array.isArray(obj.entries))throw new Error('Not a Notefurl backup');
           const imported=[];
           for(const e of obj.entries){if(!e||typeof e.text!=='string'||!e.text.trim()||e.text.length>3000||!isValidDate(e.date)||!isValidTime(e.time||'')||!CATEGORIES.includes(e.category))throw new Error('A record in the backup is invalid');imported.push({id:(typeof e.id==='string'&&e.id.length<150)?e.id:uid(),date:e.date,time:e.time||'',category:e.category,text:e.text,createdAt:timestamp(e.createdAt),updatedAt:timestamp(e.updatedAt)});}
           const importedReminders=[];
@@ -458,7 +459,7 @@
       function showAlertStatus(){
         const support=typeof Notification!=='undefined';
         const permission=support?Notification.permission:'unavailable';
-        $('alertStatus').textContent= !support?'Browser notifications are unavailable here. In-app reminder checks run while Daybook is open; export .ics to your calendar for closed-app alerts.'
+        $('alertStatus').textContent= !support?'Browser notifications are unavailable here. In-app reminder checks run while Notefurl is open; export .ics to your calendar for closed-app alerts.'
           :permission==='granted'?'Browser alerts enabled while this tab remains open. For closed-app reminders, export .ics to your calendar.'
           :permission==='denied'?'Browser alerts are blocked. Adjust the browser settings or use a calendar .ics export for device reminders.'
           :'In-app reminders run while this page is open. Select “Enable browser alerts” to request notifications where supported, or export .ics for device reminders.';
@@ -490,7 +491,7 @@
           if(firedKeys[key])return;firedKeys[key]=Date.now();changed=true;
           toast('⏰ Reminder: '+r.title);
           if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
-            try{new Notification('Daybook reminder',{body:r.title,tag:key});}catch(e){}
+            try{new Notification('Notefurl reminder',{body:r.title,tag:key});}catch(e){}
           }
         });
         if(changed){
@@ -509,16 +510,16 @@
       };
       $('icsBtn').addEventListener('click',()=>{
         if(!reminders.length)return toast('Add at least one reminder before exporting a calendar.');
-        const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Daybook//Activity Calendar 2//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+        const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Notefurl//Activity Calendar 2//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
         reminders.forEach(r=>{
           lines.push('BEGIN:VEVENT','UID:'+r.id.replace(/[^a-z0-9-]/gi,'')+'@daybook.local','DTSTAMP:'+icsStamp(),
             'DTSTART:'+icsDate(r.date,r.time),'DTEND:'+endIcsDate(r.date,r.time),
-            'SUMMARY:'+icsEscape(r.title),'DESCRIPTION:Daybook reminder (local time)');
+            'SUMMARY:'+icsEscape(r.title),'DESCRIPTION:Notefurl reminder (local time)');
           if(r.repeat!=='none')lines.push('RRULE:FREQ='+r.repeat.toUpperCase());
           lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(r.title),'TRIGGER:PT0S','END:VALARM','END:VEVENT');
         });
         lines.push('END:VCALENDAR');
-        exportDownload(lines.join('\r\n')+'\r\n','text/calendar;charset=utf-8','ics','daybook-reminders','Calendar reminders exported.');
+        exportDownload(lines.join('\r\n')+'\r\n','text/calendar;charset=utf-8','ics','notefurl-reminders','Calendar reminders exported.');
       });
       // Add a starter example to new profiles.
       async function seedExampleActivity(){
@@ -554,14 +555,14 @@
           if(records){({entries,reminders}=records);}else{await seedExampleActivity();}
           $('enableAlerts').hidden=true;
           $('alertStatus').textContent=notifications
-            ? 'Reminders run while Daybook is open, including when minimized. Check system notification settings for desktop banners.'
-            : 'Reminders run while Daybook is open. In-app alerts are available on this desktop.';
-          $('reminderNote').textContent='For alerts after quitting Daybook, export Calendar (.ics) and import it into a calendar with notifications enabled.';
+            ? 'Reminders run while Notefurl is open, including when minimized. Check system notification settings for desktop banners.'
+            : 'Reminders run while Notefurl is open. In-app alerts are available on this desktop.';
+          $('reminderNote').textContent='For alerts after quitting Notefurl, export Calendar (.ics) and import it into a calendar with notifications enabled.';
           $('dataLocation').textContent='on this device';
-          $('privacyNote').textContent='Daybook works offline. Use Save backup and Import to transfer entries and reminders between installations.';
+          $('privacyNote').textContent='Notefurl works offline. Use Save backup and Import to transfer entries and reminders between installations.';
         }catch{
           document.querySelector('.app').inert=true;
-          toast('Daybook could not read its local data. Reopen the app to try again.');
+          toast('Notefurl could not read its local data. Reopen the app to try again.');
           clearTimeout(toastHandle);
           return;
         }
