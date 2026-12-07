@@ -1,5 +1,6 @@
 const { app, BrowserWindow, dialog, ipcMain, Notification, powerMonitor, protocol, session } = require('electron');
 const { createHash } = require('node:crypto');
+const { mkdirSync } = require('node:fs');
 const { readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { openStore } = require('./store.cjs');
@@ -7,9 +8,9 @@ const { openStore } = require('./store.cjs');
 const APP_URL = 'app://daybook/index.html';
 const APP_ID = 'com.daybook.calendar';
 const EXPORTS = {
-  json: { label: 'Daybook backup', basename: 'daybook-backup' },
-  csv: { label: 'Activity spreadsheet', basename: 'daybook-activities' },
-  ics: { label: 'Calendar reminders', basename: 'daybook-reminders' },
+  json: { label: 'Notefurl backup', basename: 'notefurl-backup' },
+  csv: { label: 'Activity spreadsheet', basename: 'notefurl-activities' },
+  ics: { label: 'Calendar reminders', basename: 'notefurl-reminders' },
 };
 
 protocol.registerSchemesAsPrivileged([
@@ -40,7 +41,7 @@ async function createWindow() {
     height: 950,
     minWidth: 500,
     minHeight: 540,
-    title: 'Daybook',
+    title: 'Notefurl',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -77,11 +78,11 @@ function registerPage(html) {
 }
 
 function handle(channel, callback) {
-  ipcMain.handle('daybook:' + channel, (event, ...args) => {
+  ipcMain.handle('notefurl:' + channel, (event, ...args) => {
     const contents = mainWindow?.webContents;
     if (!contents || event.sender !== contents || event.senderFrame !== contents.mainFrame ||
         event.senderFrame.url !== APP_URL || closing) {
-      throw new Error('Daybook request rejected');
+      throw new Error('Notefurl request rejected');
     }
     return callback(...args);
   });
@@ -90,11 +91,11 @@ function handle(channel, callback) {
 async function exportFile(kind, date, data) {
   if (!Object.hasOwn(EXPORTS, kind) || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       typeof data !== 'string' || Buffer.byteLength(data) > 32_000_000) {
-    throw new Error('Invalid Daybook export');
+    throw new Error('Invalid Notefurl export');
   }
   const format = EXPORTS[kind];
   const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
-    title: 'Save ' + format.label.toLowerCase(),
+    title: 'Save ' + format.label,
     defaultPath: path.join(app.getPath('documents'), format.basename + '-' + date + '.' + kind),
     filters: [{ name: format.label, extensions: [kind] }],
   });
@@ -104,10 +105,10 @@ async function exportFile(kind, date, data) {
 }
 
 function notify(titles) {
-  mainWindow?.webContents.send('daybook:reminders', titles);
+  mainWindow?.webContents.send('notefurl:reminders', titles);
   if (!Notification.isSupported()) return;
   for (const body of titles) {
-    const notification = new Notification({ title: 'Daybook reminder', body });
+    const notification = new Notification({ title: 'Notefurl reminder', body });
     activeNotifications.add(notification);
     const release = () => activeNotifications.delete(notification);
     // Some Linux notification services omit the close event.
@@ -128,7 +129,7 @@ async function checkReminders() {
     lastCheck = now;
     if (due.length && !closing) notify(due.map(reminder => reminder.title));
   } catch (error) {
-    console.error('Daybook could not check reminders:', error);
+    console.error('Notefurl could not check reminders:', error);
   } finally {
     checkInProgress = false;
   }
@@ -136,8 +137,16 @@ async function checkReminders() {
 
 function reportStartupError(error) {
   console.error(error);
-  dialog.showErrorBox('Daybook could not open', 'Check that Daybook can read its local data and try again.');
+  dialog.showErrorBox('Notefurl could not open', 'Check that Notefurl can read its local data and try again.');
   app.quit();
+}
+
+// Keep the existing profile and its single-instance lock after changing productName.
+const appData = app.getPath('appData');
+if (app.getPath('userData') === path.join(appData, app.name)) {
+  const existingProfile = path.join(appData, 'Daybook');
+  mkdirSync(existingProfile, { recursive: true });
+  app.setPath('userData', existingProfile);
 }
 
 if (!app.requestSingleInstanceLock()) {
