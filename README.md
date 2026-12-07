@@ -12,7 +12,7 @@ Notefurl is also a modern way to keep a diary. Use the same calendar for persona
 - **macOS** — open the `.dmg` and drag Notefurl to Applications. Check **Apple menu → About This Mac** to find your chip or processor.
 - **Linux** — make the `.AppImage` executable, then run it.
 
-Windows builds are unsigned. macOS builds use ad-hoc signing and aren't notarized. Your operating system may warn you or block the downloaded package. If it does, use the source commands below. Linux AppImages require FUSE on most distributions. On supported builds, `./Notefurl-<version>-linux-x86_64.AppImage --appimage-extract-and-run` is another way to start the app if FUSE is unavailable. Replace the placeholder with the package filename.
+Windows builds are unsigned. macOS builds use ad-hoc signing and aren't notarized. Your operating system may warn you or block the downloaded package. If it does, use the source commands below. Linux AppImages require FUSE on most distributions. On supported builds, `./Notefurl-<version>-linux-x86_64.AppImage --appimage-extract-and-run` is another way to start the app if FUSE is unavailable. Replace the placeholder with the package filename. The AppImage launches with Electron’s sandbox and requires a Linux system that supports it.
 
 ## Record your day and manage reminders
 
