@@ -63,7 +63,7 @@ async function smoke() {
     '(' + fn.toString() + ')(' + (value === undefined ? '' : JSON.stringify(value)) + ')',
   );
   const calendarReady = () => evaluate(() => Boolean(
-    document.querySelector('#calendarGrid button') && window.notefurlDesktop,
+    document.querySelector('.app:not([inert]) #calendarGrid button') && window.notefurlDesktop,
   ));
   await until(calendarReady, 'the activity calendar');
   assert.equal((await state()).entries[0].text, 'Caught up with an old friend. We talked for hours and forgot our coffee had gone cold.');
@@ -87,6 +87,8 @@ async function smoke() {
   assert.deepEqual(colors, ['light','dark','dark','light']);
 
   await evaluate(() => {
+    document.querySelector('#newActivity').click();
+    if (!document.querySelector('#activityDialog').open) throw new Error('Activity capture did not open');
     document.querySelector('#activityText').value = 'Smoke test activity';
     document.querySelector('#entryForm').requestSubmit();
   });
@@ -94,6 +96,8 @@ async function smoke() {
 
   const now = localDateTime(new Date(Date.now() - 1000));
   await evaluate(({date,time}) => {
+    document.querySelector('#newReminder').click();
+    if (!document.querySelector('#reminderDialog').open) throw new Error('Reminder capture did not open');
     document.querySelector('#reminderDate').value = date;
     document.querySelector('#reminderTime').value = time;
     document.querySelector('#reminderTitle').value = 'Smoke test reminder';
@@ -105,6 +109,7 @@ async function smoke() {
   await until(() => evaluate(() => document.querySelector('#toast').textContent.includes('Smoke test reminder')), 'an in-app reminder message');
 
   window.restore();
+  await evaluate(() => document.querySelector('#openData').click());
   for (const [kind, button, result] of [
     ['json','exportBtn',/Smoke test activity/],
     ['csv','csvBtn',/Smoke test activity/],
@@ -139,6 +144,8 @@ async function smoke() {
   }, backup);
   await until(async () => (await state()).entries.some(e => e.id === 'legacy-activity'), 'a web backup import');
   await evaluate(() => {
+    document.querySelector('#dataDialog').close();
+    document.querySelector('#openSearch').click();
     const search=document.getElementById('searchInput');
     search.value='Caught up with an old friend';
     search.dispatchEvent(new Event('input'));
