@@ -4,243 +4,312 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>Notefurl 2.2.1 — Activity Calendar & Reminders</title>
+  <title>Notefurl 2.3.0 — Activity Calendar & Reminders</title>
   <style>
     :root {
-      --bg: #f5f5f2; --paper:#ffffff; --paper2:#fbfbf9; --line:#e9e9e3;
-      --ink:#202821; --muted:#7d867e; --accent:#336b55; --accent2:#e9f3ea;
-      --deep:#203d31; --orange:#e0a96d; --shadow:0 14px 42px rgba(31,50,34,.055);
-      --radius:18px; color-scheme:light;
+      color-scheme:light;
+      --bg:#f2eff7; --paper:#fffdfd; --surface:#f7f4fa; --line:#e6deec; --ink:#281d36;
+      --muted:#695d76; --faint:#766984; --accent:#6742a8; --accent-hover:#53308e;
+      --accent-ink:#fff; --wash:#eee6fb; --focus:#7a50bd; --danger:#9e3858;
+      --cell:#fcfafe; --cell-hover:#f4edf9; --selected:#eae0fa; --shadow:0 14px 48px #3f21550c;
+      --learning:#754aba; --work:#376aab; --personal:#a64570; --health:#27766c; --other:#665b7c;
+      --learning-bg:#eee5fc; --work-bg:#e5efff; --personal-bg:#fae7f0; --health-bg:#e3f4ee; --other-bg:#eeeaf4;
+      --remind:#935122; --remind-wash:#f9eada; --radius:22px;
     }
-    * { box-sizing:border-box; }
-    [hidden] { display:none !important; }
-    body { margin:0; background:var(--bg); color:var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:14px; }
-    button,input,textarea,select { font:inherit; }
-    button { cursor:pointer; }
-    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid #81bba0;outline-offset:2px; }
-    button:disabled { cursor:default; }
-    .app { display:grid; grid-template-columns:246px minmax(0,1fr); min-height:100vh; }
-    .sidebar { background:#f0f2ec; border-right:1px solid #e1e7dc; padding:30px 22px; display:flex; flex-direction:column; gap:32px; }
-    .brand { display:flex; align-items:center; gap:11px; text-decoration:none; color:var(--deep); }
-    .brand-mark { width:38px;height:38px; background:var(--deep); display:grid;place-items:center;border-radius:12px;color:white; font-weight:800;font-size:22px; }
-    .brand-title {font-weight:800;font-size:19px;letter-spacing:-.6px;}
-    .brand-sub {font-size:11px;color:#758578;margin-top:1px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;}
-    .section-label {font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#8d988d;font-weight:800;margin:0 0 12px 8px;}
-    .side-link {width:100%;display:flex;align-items:center;gap:11px;border:0;border-radius:10px;color:#415447;background:transparent;padding:13px 14px;text-align:left;font-weight:700;}
-    .side-link.active {background:var(--paper);color:var(--deep);box-shadow:0 3px 12px rgba(20,40,28,.04);}
-    .side-link svg {width:17px;height:17px;flex-shrink:0;}
-    .sidebar-bottom {margin-top:auto;}
-    .private-card {background:#e7ece4;border-radius:16px;padding:17px;color:#536858;line-height:1.6;font-size:12px;}
-    .private-card b {display:block;color:#325440;font-size:13px;margin-bottom:6px;}
-    .side-footer {font-size:11px;color:#9ba69b;text-align:center;margin-top:18px;}
-    .main {padding:38px clamp(20px,4vw,62px) 38px;max-width:1680px;width:100%;margin:0 auto;}
-    .eyebrow {color:var(--accent);text-transform:uppercase;letter-spacing:1.6px;font-weight:800;font-size:11px;}
-    h1 {font-size:clamp(27px,3vw,38px);letter-spacing:-1.5px;font-weight:750;margin:8px 0 4px;}
-    .subhead {color:var(--muted);margin:0;line-height:1.5;}
-    .top {display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:28px;flex-wrap:wrap;}
-    .top-actions {display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
-    .button {border:1px solid var(--line);background:#fff;color:#4a5c4e;padding:10px 14px;border-radius:10px;font-weight:700;display:inline-flex;gap:8px;justify-content:center;align-items:center;min-height:40px;}
-    .button:hover {background:#f6f9f5;}
-    .button.primary {background:var(--accent);color:#fff;border-color:var(--accent);}
-    .button.primary:hover {background:#275641;}
-    .button.small {padding:6px 10px;min-height:32px;font-size:12px;}
-    .button.ghost {border-color:transparent;background:transparent;}
-    .button.danger {color:#ac4343;}
-    .button svg {width:16px;height:16px;}
-    .stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:19px;}
-    .stat {background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 19px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);}
-    .stat-icon {width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#eff4ed;color:#4b7c64;flex-shrink:0;}
-    .stat-icon svg {width:20px;height:20px;}
-    .stat-val {font-size:25px;letter-spacing:-.5px;font-weight:800;line-height:1.15;}
-    .stat-name {color:var(--muted);font-size:12px;margin-top:4px;}
-    .dashboard {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.9fr);gap:19px;align-items:start;}
-    .card {background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);}
-    .cal-card {padding:22px;}
-    .cal-header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:21px;}
-    .cal-title {font-size:19px;font-weight:800;letter-spacing:-.4px;margin:0;}
-    .cal-nav {display:flex;gap:8px;}
-    .icon-btn {display:grid;place-items:center;border:1px solid var(--line);color:#52695a;background:white;border-radius:10px;width:35px;height:35px;}
-    .icon-btn:hover {background:#f1f6ef;}
-    .icon-btn svg {height:16px;width:16px;}
-    .weekdays,.cal-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
-    .weekdays {margin-bottom:6px;}
-    .weekday {text-align:center;color:#9aa19a;font-size:11px;font-weight:800;padding:9px 2px;}
-    .cal-grid {gap:6px;}
-    .date {position:relative;border:1px solid transparent;background:#fbfcfa;border-radius:11px;min-height:clamp(62px,7.1vw,94px);padding:10px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;color:#475347;}
-    .date:hover {border-color:#a7c7af;background:#f3f9f3;}
-    .date .number {font-size:13px;font-weight:650;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;}
-    .date.today .number {color:var(--accent);background:#e7f1e7;font-weight:800;}
-    .date.selected {background:var(--deep);border-color:var(--deep);color:#fff;}
-    .date.selected .number {color:#fff;background:rgba(255,255,255,.15);}
-    .date .count {font-size:10px;color:#759283;background:#e7f0e6;border-radius:20px;min-height:17px;min-width:19px;padding:1px 5px;font-weight:750;}
-    .date.selected .count {color:#254c36;background:#d5e8d8;}
-    .date.empty {background:none;pointer-events:none;}
-    .cal-foot {font-size:12px;color:#98a098;display:flex;align-items:center;gap:8px;border-top:1px solid #f0f1ed;padding-top:18px;margin-top:17px;}
-    .legend-dot {display:inline-block;width:8px;height:8px;background:#82aa8a;border-radius:50%;}
-    .day-card {overflow:hidden;}
-    .day-head {padding:24px 24px 17px;border-bottom:1px solid var(--line);background:linear-gradient(125deg,#f9fbf7,#fff);}
-    .day-date-label {font-size:11px;color:var(--accent);letter-spacing:1.25px;text-transform:uppercase;font-weight:800;}
-    .day-heading {font-size:24px;line-height:1.3;margin:8px 0 3px;font-weight:800;letter-spacing:-.65px;}
-    .day-sub {color:#9aa29a;font-size:12px;}
-    .entry-container {padding:19px 24px 5px;max-height:440px;overflow:auto;}
-    .entry {padding:13px 0; border-bottom:1px solid #eef0eb;}
-    .entry:first-child {padding-top:0;}
-    .entry:last-child {border:0;}
-    .entry-row {display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px;}
-    .pill {padding:4px 8px;border-radius:20px;font-weight:800;font-size:10px;letter-spacing:.2px;}
-    .cat-work {background:#e9efff;color:#4a68a3;}
-    .cat-learning {background:#eeeaff;color:#7462ac;}
-    .cat-personal {background:#fff0e3;color:#ad783d;}
-    .cat-health {background:#ffe9ed;color:#b65e72;}
-    .cat-other {background:#edf0e9;color:#718071;}
-    .entry-time {font-size:11px;color:#9ba49b;font-weight:700;}
-    .entry-text {margin:0;color:#39483c;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
-    .entry-actions {margin-left:auto;display:flex;gap:4px;}
-    .entry-actions .button {font-size:11px;color:#748275;}
-    .entry-actions .button.danger {color:#b25a5a;}
-    .empty-day {text-align:center;padding:28px 12px 34px;}
-    .empty-art {margin:0 auto 13px;width:54px;height:54px;background:#eff4ed;color:#7fa38a;display:grid;place-items:center;border-radius:17px;}
-    .empty-art svg {width:27px;height:27px;}
-    .empty-day strong {font-size:13px;color:#506a55;}
-    .empty-day p {font-size:12px;color:#99a499;line-height:1.6;max-width:220px;margin:8px auto 0;}
-    .composer {padding:18px 24px 24px;border-top:1px solid var(--line);}
-    .composer-title {font-size:13px;font-weight:800;margin:0 0 14px;}
-    .field-label {display:block;font-size:11px;font-weight:750;color:#6e7b6f;margin-bottom:6px;}
-    .field {width:100%;border:1px solid #e1e7df;background:#fbfcfb;border-radius:10px;padding:11px 12px;color:#33463a;resize:vertical;}
-    .field:focus {outline:none;border-color:#78a78a;box-shadow:0 0 0 3px #d9ebdf;}
-    textarea.field {min-height:90px;line-height:1.5;}
-    .form-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0;}
-    .form-actions {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
-    .search-area {margin-top:19px;padding:19px 22px;}
-    .search-title {font-size:15px;font-weight:800;margin:0 0 12px;}
-    .search-wrap {position:relative;}
-    .search-wrap svg {width:18px;height:18px;position:absolute;left:12px;top:12px;color:#94a497;}
-    .search-input {padding-left:39px;}
-    .search-results {margin-top:9px;display:none;max-height:270px;overflow:auto;}
-    .search-results.visible {display:block;}
-    .search-item {display:block;width:100%;text-align:left;border:0;border-top:1px solid #f0f1ed;background:#fff;padding:12px 4px;}
-    .search-item:hover {background:#f9fcf8;}
-    .search-item span {font-size:11px;color:var(--accent);display:block;font-weight:750;margin-bottom:4px;}
-    .search-item b {font-size:12px;color:#4b554b;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
-    .toast {position:fixed;right:24px;bottom:22px;padding:13px 17px;background:var(--deep);color:white;border-radius:12px;box-shadow:0 16px 32px #172f2433;font-weight:700;max-width:min(380px,90vw);z-index:10;display:none;line-height:1.5;}
-    .toast.visible {display:block;}
-    .privacy-note {font-size:11px;color:#99a099;margin-top:18px;line-height:1.7;}
-    .privacy-note strong {color:#718273;}
-    .import-input {display:none;}
-    @media(max-width:1150px) {.app {grid-template-columns:185px 1fr;}.sidebar {padding:28px 12px;}.main {padding:28px 20px;}.dashboard {grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:12px;}.cal-card {padding:15px;}.day-head,.entry-container,.composer {padding-left:17px;padding-right:17px;}.date {min-height:64px;}.stat {padding:13px;}}
-    @media(max-width:900px) {.app {grid-template-columns:1fr;}.sidebar {display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:13px 18px;gap:8px;}.sidebar nav,.sidebar-bottom,.side-footer {display:none;}.brand-mark {width:32px;height:32px;}.main {padding:22px 15px;}.dashboard {grid-template-columns:1fr;}.date {min-height:78px;}.search-area {margin-top:13px;}}
-    @media(max-width:530px) {.stats {gap:7px;}.stat {display:block;padding:12px 10px;}.stat-icon {width:29px;height:29px;border-radius:9px;margin-bottom:7px;}.stat-icon svg {width:15px;height:15px;}.stat-val {font-size:20px;}.stat-name {font-size:10px;}.top {align-items:flex-start;}.top-actions {width:100%;}.top-actions .button {flex:1;}.cal-card {padding:12px;}.date {min-height:56px;padding:4px 2px 3px;gap:3px;border-radius:8px;}.date .number {width:25px;height:25px;font-size:12px;}.date .count {font-size:9px;min-height:14px;}.cal-grid {gap:3px;}.cal-title {font-size:17px;}.day-heading {font-size:21px;}.form-row {grid-template-columns:1fr;}.entry-actions {width:100%;justify-content:flex-end;}.sidebar .brand-sub {display:none;}}
-
-    .remind-card {margin-top:19px;padding:21px 23px;}
-    .remind-heading {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
-    .remind-title {font-size:18px;letter-spacing:-.3px;font-weight:800;margin:0 0 5px;}
-    .remind-sub {font-size:12px;color:var(--muted);margin:0;line-height:1.5;}
-    .remind-status {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:11px 0 16px;padding:12px 14px;background:#f6f8fa;border:1px solid #e6eaf0;border-radius:11px;color:#667181;font-size:12px;line-height:1.55;}
-    .remind-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.9fr);gap:20px;align-items:start;}
-    .remind-list {min-height:105px;max-height:280px;overflow-y:auto;}
-    .remind-item {padding:11px 0;border-bottom:1px solid #eef1ee;display:flex;gap:10px;align-items:flex-start;}
-    .remind-item:last-child {border-bottom:0;}
-    .remind-icon {width:35px;height:35px;display:grid;place-items:center;flex-shrink:0;background:#fff5e7;border-radius:11px;color:#a87936;font-size:17px;}
-    .remind-info {min-width:0;flex:1;}
-    .remind-info strong {display:block;overflow-wrap:anywhere;font-size:13px;color:#31493c;}
-    .remind-meta {font-size:11px;color:#829083;margin-top:5px;line-height:1.5;}
-    .remind-actions {display:flex;gap:3px;align-items:center;flex-shrink:0;}
-    .remind-form {background:#fbfcfa;padding:16px;border:1px solid #edf0e9;border-radius:13px;}
-    .remind-form h3 {font-size:13px;margin:0 0 12px;font-weight:800;}
-    .remind-form .form-row {margin:10px 0;}
-    .remind-form .field {padding:9px 10px;}
-    .remind-form .form-actions {margin-top:12px;}
-    .remind-empty {padding:23px 12px;line-height:1.7;color:#95a197;font-size:12px;text-align:center;background:#fcfdfb;border-radius:11px;}
-    .remind-count {font-size:9px;font-weight:800;color:#976b35;background:#fff1db;border-radius:20px;padding:2px 5px;line-height:1.1;}
-    .date.selected .remind-count {background:#f7e3c2;color:#7f5a2f;}
-    .day-indicators {display:flex;gap:3px;justify-content:center;align-items:center;min-height:16px;flex-wrap:wrap;}
-    .due {color:#a46033;font-weight:750;}
-    .remind-note {font-size:11px;line-height:1.65;color:#829081;margin:13px 0 0;}
-    @media(max-width:900px){.remind-columns {grid-template-columns:1fr 1fr;}}
-    @media(max-width:670px){.remind-columns {grid-template-columns:1fr;}.remind-card {padding:17px 15px;}}
-    @media(max-width:530px){.date .remind-count {font-size:8px;padding:1px 4px;}.date .count {font-size:8px;}.remind-actions .button {padding:5px 7px;}}
-    .search-empty {padding:12px;color:var(--muted);font-size:12px;}
     :root[data-theme="dark"] {
       color-scheme:dark;
-      --bg:#141b17; --paper:#1c2620; --paper2:#202c24; --line:#36473c;
-      --ink:#e7eee8; --muted:#aebeb1; --accent:#86c5a6; --accent2:#294138;
-      --deep:#2d5542; --shadow:0 14px 42px rgba(0,0,0,.14);
+      --bg:#100d16; --paper:#191421; --surface:#211a2c; --line:#352a42; --ink:#f5effa;
+      --muted:#bcafcb; --faint:#ab9bb9; --accent:#c5a8ff; --accent-hover:#dcc8ff;
+      --accent-ink:#211233; --wash:#302340; --focus:#d8b8ff; --danger:#ffadc4;
+      --cell:#1d1727; --cell-hover:#2a2035; --selected:#36264b; --shadow:0 14px 48px #08060c39;
+      --learning:#d8bbff; --work:#a6caff; --personal:#f6afcc; --health:#9dded1; --other:#d1c1e1;
+      --learning-bg:#38294d; --work-bg:#22334d; --personal-bg:#422739; --health-bg:#203b37; --other-bg:#332c41;
+      --remind:#ffbd92; --remind-wash:#412c2a;
     }
-    [data-theme="dark"] .sidebar,
-    [data-theme="dark"] .private-card,
-    [data-theme="dark"] .day-head,
-    [data-theme="dark"] .remind-form,
-    [data-theme="dark"] .remind-status {background:var(--paper2);border-color:var(--line);}
-    [data-theme="dark"] .button,
-    [data-theme="dark"] .icon-btn,
-    [data-theme="dark"] .field,
-    [data-theme="dark"] .search-item {background:var(--bg);border-color:var(--line);color:var(--ink);}
-    [data-theme="dark"] .button:hover,
-    [data-theme="dark"] .icon-btn:hover,
-    [data-theme="dark"] .search-item:hover,
-    [data-theme="dark"] .date:hover {background:var(--accent2);}
-    [data-theme="dark"] .button.primary {background:var(--accent);border-color:var(--accent);color:#14251c;}
-    [data-theme="dark"] .button.danger {color:#f4aaaa;}
-    [data-theme="dark"] .field:focus {border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2);}
-    [data-theme="dark"] .side-link.active,
-    [data-theme="dark"] .brand,
-    [data-theme="dark"] .private-card b,
-    [data-theme="dark"] .empty-day strong,
-    [data-theme="dark"] .entry-text,
-    [data-theme="dark"] .remind-info strong,
-    [data-theme="dark"] .search-item b {color:var(--ink);}
-    [data-theme="dark"] :is(.side-link,.brand-sub,.section-label,.side-footer,.private-card,.weekday,.cal-foot,
-    .day-sub,.entry-time,.empty-day p,.field-label,.remind-status,.remind-meta,.remind-empty,.remind-note,
-    .privacy-note,.privacy-note strong) {color:var(--muted);}
-    [data-theme="dark"] :is(.cal-foot,.entry,.remind-item) {border-color:var(--line);}
-    [data-theme="dark"] :is(.stat-icon,.empty-art,.date.today .number,.date .count) {
-      background:var(--accent2);color:var(--accent);
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body {margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,select,textarea {font:inherit}
+    button {cursor:pointer}
+    button:disabled {cursor:default;opacity:.6}
+    :is(button,input,select,textarea,summary):focus-visible {outline:2px solid var(--focus);outline-offset:3px}
+    h1,h2,h3,p {margin:0}
+    .app {min-height:100vh}
+    .topbar {border-bottom:1px solid var(--line);background:var(--paper)}
+    .top-inner,.main {max-width:1490px;margin:auto;padding-inline:clamp(18px,4vw,56px)}
+    .top-inner {height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand {display:flex;align-items:center;gap:11px;font-size:21px;font-weight:760;letter-spacing:-.055em}
+    .brand-mark {width:33px;height:33px;border-radius:10px;background:linear-gradient(145deg,#e2bbff,#9a75ed 64%,#ffab96);position:relative;box-shadow:0 3px 13px #8f60ed36;flex:none}
+    .brand-mark::before,.brand-mark::after {content:"";position:absolute;border:1.5px solid #29203c;border-radius:55% 46%;width:18px;height:8px;inset:0;margin:auto;transform:rotate(46deg)}
+    .brand-mark::after {transform:rotate(-46deg)}
+    .toolbar,.calendar-actions,.quick-actions,.form-actions {display:flex;align-items:center;gap:8px}
+    .button,.icon-btn,.theme-control,.filter {
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;
+      padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);
+      font-size:14px;font-weight:650;white-space:nowrap;transition:background .15s,border-color .15s;
     }
-    [data-theme="dark"] .date,
-    [data-theme="dark"] .remind-empty {background:var(--paper2);color:var(--ink);}
-    [data-theme="dark"] .date.selected {background:var(--deep);color:white;}
-    [data-theme="dark"] .date.selected .number {background:rgba(255,255,255,.15);color:white;}
-    [data-theme="dark"] .date.empty {background:none;}
-    [data-theme="dark"] .due {color:#f1bc8b;}
+    .button:hover,.icon-btn:hover {background:var(--wash)}
+    .button.primary {background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+    .button.primary:hover {background:var(--accent-hover);border-color:var(--accent-hover)}
+    .button.ghost {background:transparent;border-color:transparent;color:var(--muted)}
+    .button.ghost:hover {background:var(--wash)}
+    .button.danger {color:var(--danger)}
+    .button.small {font-size:13px;min-height:34px;padding:5px 8px}
+    .icon-btn {min-width:39px;padding:5px;font-size:22px;line-height:1}
+    .symbol {font-size:18px;line-height:1;font-weight:500}
+    kbd {font:11px/1.4 ui-monospace,monospace;padding:1px 5px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--paper)}
+    .theme-control,.filter {position:relative;color:var(--muted);padding:0 10px;gap:5px}
+    .theme-control select,.filter select {border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:650;padding:8px 0;cursor:pointer}
+    select option {background:var(--paper);color:var(--ink)}
+    .main {padding-block:26px 39px}
+    .hero {
+      isolation:isolate;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+      min-height:175px;margin-bottom:23px;padding:24px 30px;color:#fff5ff;border-radius:26px;overflow:hidden;
+      background:radial-gradient(ellipse at 80% 125%,#b46e831f,transparent 56%),linear-gradient(112deg,#281d42,#342052 59%,#221d40);
+      border:1px solid #8770a362;box-shadow:0 15px 32px #24103925;
+    }
+    [data-theme="dark"] .hero {background:radial-gradient(ellipse at 80% 125%,#e6808f36,transparent 60%),linear-gradient(112deg,#25173b,#342052 59%,#211d3e)}
+    .hero-copy,.quick-actions {position:relative;z-index:1}
+    .hero-today {font-size:12px;font-weight:660;letter-spacing:.14em;text-transform:uppercase;color:#e1ccef;margin-bottom:3px}
+    h1 {font:400 clamp(37px,5vw,64px)/.99 Georgia,"Times New Roman",serif;letter-spacing:-.065em;margin:0 0 11px}
+    .hero .button {backdrop-filter:blur(14px);background:#38264dcc;color:#f8eaff;border-color:#aa87c87a;min-height:43px;padding-inline:13px}
+    .hero .button:hover {background:#5b4479}
+    .hero .button.primary {background:#e3ceff;color:#271638;border-color:#ebdbff}
+    .hero .button.primary:hover {background:#f0e4ff}
+    .orbit-art {animation:orbit-drift 18s ease-in-out infinite alternate;position:absolute;z-index:-1;left:49%;top:-165px;width:580px;height:466px;pointer-events:none;transform:rotate(-18deg)}
+    @keyframes orbit-drift {from {transform:translateY(2px) rotate(-18deg)} to {transform:translateY(-10px) rotate(-15deg)}}
+    .orbit-art::before {content:"";position:absolute;top:136px;left:159px;width:254px;height:254px;border-radius:50%;background:radial-gradient(circle at 63% 68%,#f6a998 0,#c37caf 29%,#8969b0 48%,#4b3b74 68%,#2f254b 84%);box-shadow:inset 0 1px 4px #ebcaff50,0 0 85px #c68dce48;opacity:.85}
+    .orbit-art::after {content:"";position:absolute;top:136px;left:159px;width:254px;height:254px;border-radius:50%;background:repeating-linear-gradient(124deg,transparent 0 5px,#f4c2ed14 6px 7px);opacity:.7;mask-image:linear-gradient(140deg,transparent,#000)}
+    .orbit {position:absolute;z-index:1;top:194px;left:35px;width:520px;height:151px;border:1px solid #e2b2f98c;border-radius:50%;transform:rotate(-14deg);box-shadow:0 0 19px #eaaaf540,inset 0 0 10px #f5b8e024}
+    .orbit.two {top:178px;left:6px;width:573px;height:183px;border-color:#ebb8e747;transform:rotate(17deg)}
+    .orbit.three {top:166px;left:64px;width:474px;height:203px;border-color:#f3cef759;transform:rotate(52deg)}
+    .star {position:absolute;z-index:2;top:312px;left:74px;width:10px;height:10px;border-radius:50%;background:#ffcab1;box-shadow:0 0 16px 5px #f2a4af87}
+    .star.two {top:215px;left:477px;width:5px;height:5px;background:#edc9ff;box-shadow:0 0 13px 3px #cca2ff82}
+    .star.three {top:296px;left:516px;width:3px;height:3px;background:#edc9ff;box-shadow:0 0 12px 2px #cca2ff82}
+    .dashboard {display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:20px;align-items:start}
+    .card {min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow)}
+    .cal-card {padding:20px}
+    .cal-header {display:flex;align-items:center;justify-content:space-between;gap:11px;margin-bottom:15px}
+    .cal-title {font-size:clamp(21px,2.3vw,29px);font-weight:750;line-height:1.1;letter-spacing:-.045em}
+    .cal-stats {font-size:13px;color:var(--muted);margin-top:5px}
+    .cal-stats b {color:var(--ink);font-weight:630}
+    .cal-tools {display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-bottom:9px}
+    .legend {display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}
+    .legend span {display:flex;align-items:center;gap:6px}
+    .legend i {height:8px;width:8px;border-radius:50%;background:var(--learning)}
+    .legend span+span i {border-radius:2px;transform:rotate(45deg);background:var(--remind)}
+    .weekdays,.cal-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+    .weekdays {margin-bottom:6px}
+    .weekday {text-align:center;color:var(--muted);font-size:12px;font-weight:650;padding:6px 0}
+    .date {
+      display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;min-height:clamp(69px,7vw,98px);
+      padding:7px 6px 6px;background:var(--cell);color:var(--ink);border:1px solid var(--line);border-radius:11px;text-align:left;
+      transition:background .16s,border-color .16s;
+    }
+    .date:hover {border-color:var(--accent);background:var(--cell-hover)}
+    .date.outside {background:transparent;border-color:transparent;color:var(--faint)}
+    .date.selected {background:var(--selected);border-color:var(--accent)}
+    .date-top {width:100%;display:flex;align-items:center;justify-content:space-between;gap:2px}
+    .number {display:grid;place-items:center;flex:none;min-width:24px;height:24px;border-radius:8px;font-size:14px;font-weight:690}
+    .date.today .number {background:var(--accent);color:var(--accent-ink)}
+    .date-meta {display:flex;align-items:center;gap:5px}
+    .date-activity-count {font-size:10px;color:var(--muted);font-weight:700}
+    .reminder-marker {display:block;width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--remind);margin-right:2px}
+    .date-preview {
+      display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px;
+      padding:2px 4px;border-inline-start:2px solid var(--tag);background:var(--tag-bg);color:var(--tag);
+      font-size:11px;line-height:1.3;font-weight:650;
+    }
+    .date-preview.reminder-preview {--tag:var(--remind);--tag-bg:var(--remind-wash)}
+    .date-dots {display:none;gap:3px;flex-wrap:wrap}
+    .date-dots i {width:5px;height:5px;background:var(--tag);border-radius:50%}
+    .rail {display:grid;gap:15px;min-width:0}
+    .day-card {overflow:hidden}
+    .day-head {position:relative;padding:19px 20px 13px;background:linear-gradient(125deg,var(--surface),var(--paper) 79%)}
+    .day-date-label {color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:690}
+    .day-heading {font:400 clamp(24px,2.5vw,33px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.045em;margin-top:5px}
+    .day-sub {color:var(--muted);font-size:13px;margin-top:5px}
+    .tabs {display:flex;padding-inline:17px;border-bottom:1px solid var(--line);gap:15px}
+    .tab {padding:10px 4px 8px;border:0;border-bottom:2px solid transparent;color:var(--muted);background:transparent;font-size:14px;font-weight:650}
+    .tab[aria-selected="true"] {color:var(--accent);border-color:var(--accent)}
+    .tab span {font-size:11px;padding:1px 5px;margin-left:3px;border-radius:5px;background:var(--surface)}
+    .day-content {padding:12px 17px 14px}
+    .entry-container,.remind-list {max-height:335px;overflow:auto}
+    .entry,.remind-item {padding:11px 0;border-bottom:1px solid var(--line)}
+    .entry:first-child,.remind-item:first-child {padding-top:2px}
+    .entry:last-child,.remind-item:last-child {border-bottom:0}
+    .entry-row {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pill {border-radius:6px;background:var(--tag-bg);color:var(--tag);font-size:12px;font-weight:700;padding:2px 7px}
+    .cat-learning {--tag:var(--learning);--tag-bg:var(--learning-bg)}
+    .cat-work {--tag:var(--work);--tag-bg:var(--work-bg)}
+    .cat-personal {--tag:var(--personal);--tag-bg:var(--personal-bg)}
+    .cat-health {--tag:var(--health);--tag-bg:var(--health-bg)}
+    .cat-other {--tag:var(--other);--tag-bg:var(--other-bg)}
+    .entry-time,.remind-meta {font-size:12px;color:var(--muted)}
+    .entry-text {margin-top:6px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+    .entry-actions {margin-left:auto;display:flex;gap:2px}
+    .empty-day,.remind-empty {text-align:center;padding:18px 9px 19px;color:var(--muted)}
+    .empty-day strong,.remind-empty strong {display:block;color:var(--ink);font-weight:680}
+    .empty-day p,.remind-empty p {font-size:13px;margin-top:5px}
+    .empty-mark {display:grid;place-items:center;margin:0 auto 9px;width:35px;height:35px;border-radius:11px;background:var(--wash);color:var(--accent);font-size:20px}
+    .remind-item {display:flex;align-items:flex-start;gap:8px}
+    .remind-icon {flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--remind);background:var(--remind-wash);font-size:12px}
+    .remind-info {min-width:0;flex:1;overflow-wrap:anywhere}
+    .remind-actions {display:flex}
+    .due {color:var(--remind)}
+    .add-line {display:flex;width:100%;justify-content:center;margin-top:6px}
+    .upcoming-card {padding:16px 18px 13px}
+    .rail-heading {display:flex;justify-content:space-between;align-items:center;gap:7px}
+    .rail-heading h2 {font-size:17px;font-weight:730;letter-spacing:-.025em}
+    .rail-heading span {font-size:12px;color:var(--muted)}
+    .upcoming-list {list-style:none;padding:0;margin:7px 0 0;max-height:240px;overflow:auto}
+    .upcoming-list button {display:flex;width:100%;align-items:center;gap:8px;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--line);padding:8px 2px;text-align:left}
+    .upcoming-list button:hover {background:var(--surface)}
+    .upcoming-list button strong {min-width:0;flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .upcoming-list button time {font-size:12px;flex:none;color:var(--muted)}
+    .quiet {font-size:13px;color:var(--muted);padding-block:4px}
+    dialog {width:min(100% - 30px,510px);max-height:calc(100% - 30px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:21px;color:var(--ink);background:var(--paper);box-shadow:0 28px 100px #10092075}
+    dialog::backdrop {background:#140e21aa;backdrop-filter:blur(3px)}
+    .dialog-head {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+    .dialog-head h2 {font-size:23px;letter-spacing:-.04em}
+    .dialog-head p {font-size:13px;color:var(--muted);margin-top:2px}
+    .dialog-head form {margin:0}
+    .field-label {display:block;color:var(--muted);font-size:13px;font-weight:680;margin-bottom:5px}
+    .field {width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:10px;resize:vertical}
+    textarea.field {min-height:105px}
+    .form-row {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:11px 0}
+    .form-actions {justify-content:flex-end;margin-top:15px}
+    .search-results {margin-top:8px;max-height:min(50vh,450px);overflow:auto}
+    .search-item {background:transparent;color:var(--ink);display:block;width:100%;text-align:left;padding:9px 5px;border:0;border-bottom:1px solid var(--line)}
+    .search-item:hover {background:var(--surface)}
+    .search-item span {display:block;color:var(--accent);font-size:12px;margin-bottom:2px}
+    .search-item b {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:620}
+    .data-list {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+    .data-status {border-top:1px solid var(--line);padding-top:13px;color:var(--muted);font-size:13px;display:grid;gap:8px;justify-items:start}
+    .toast {position:fixed;right:22px;bottom:22px;padding:12px 16px;border:1px solid var(--line);background:var(--wash);color:var(--ink);border-radius:12px;box-shadow:var(--shadow);font-weight:650;max-width:min(380px,90vw);z-index:5;display:none}
+    .toast.visible {display:block}
+    @media(max-width:1080px) {.top-inner,.main {padding-inline:22px}.dashboard {grid-template-columns:minmax(0,1.85fr) minmax(270px,1fr);gap:13px}.cal-card {padding:15px}.date-preview {font-size:10px}.day-content {padding-inline:12px}}
+    @media(max-width:770px) {.dashboard {grid-template-columns:1fr}.rail {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.hero {padding:22px}.date {min-height:75px}.orbit-art {left:36%}}
+    @media(max-width:575px) {
+      .top-inner,.main {padding-inline:13px}.top-inner {gap:8px;height:60px}.toolbar {gap:5px}.brand {font-size:19px;gap:7px}
+      .toolbar .button {min-width:37px;padding-inline:7px}.toolbar .wide-label,.toolbar kbd,.theme-control>.symbol {display:none}
+      .main {padding-block:13px 25px}.hero {min-height:155px;margin-bottom:13px;padding:16px;align-items:flex-start;flex-direction:column;gap:11px}
+      h1 {font-size:43px;margin-bottom:5px}.hero .button {min-height:38px}.hero-today {letter-spacing:.095em}.orbit-art {left:28%;top:-175px;opacity:.77}
+      .rail {grid-template-columns:1fr}.cal-card {padding:11px}.cal-header {margin-bottom:10px}.calendar-actions {gap:4px}
+      .calendar-actions .icon-btn {min-width:34px}.cal-title {font-size:22px}.cal-tools {padding-top:7px;margin-bottom:5px}
+      .legend {gap:7px;font-size:11px}.legend span {gap:4px}.filter {min-height:32px;padding-inline:5px}.filter select {padding-block:5px}
+      .cal-grid,.weekdays {gap:3px}.weekday {font-size:11px}.date {min-height:51px;padding:4px 2px;border-radius:7px}
+      .number {min-width:20px;height:22px;font-size:13px}.date-activity-count {display:none}.date-preview {display:none}.date-dots {display:flex;padding-left:3px}
+    }
+    @media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}}
   </style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand" aria-label="Notefurl home"><div class="brand-mark">✳</div><div><div class="brand-title">notefurl.</div><div class="brand-sub">Activities & reminders</div></div></div>
-      <nav aria-label="App navigation"><p class="section-label">Workspace</p><button class="side-link active" id="sideCalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg>Activity calendar</button><button class="side-link" id="sideToday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18M5 3v4m14-4v4M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/><path d="m9 15 2 2 4-4"/></svg>Jump to today</button></nav>
-      <div class="sidebar-bottom"><div class="private-card"><b>🔒 Private, by default</b>Your notes and reminders stay <span id="dataLocation">in this browser on this device</span>. Use a JSON backup to move to another device.</div><div class="side-footer">Made for the moments that matter</div></div>
-    </aside>
+  <div class="app" inert>
+    <header class="topbar"><div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Notefurl</div>
+      <div class="toolbar">
+        <button class="button" id="openSearch" aria-label="Search activities" aria-keyshortcuts="Alt+/" type="button"><span class="symbol" aria-hidden="true">⌕</span><span class="wide-label">Search</span><kbd aria-hidden="true">Alt /</kbd></button>
+        <label class="theme-control"><span class="symbol" aria-hidden="true">◐</span><select id="themeMode" aria-label="Appearance" title="Automatic theme switches at 6 p.m. and 6 a.m."><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <button class="button" id="openData" aria-label="Data and exports" type="button"><span class="symbol" aria-hidden="true">⋯</span><span class="wide-label">Data</span></button>
+      </div>
+    </div></header>
     <main class="main">
-      <div class="top"><div><div class="eyebrow">A little record of your everyday</div><h1>My Activity Calendar</h1><p class="subhead">Tap a date, log what you did, and set reminders for what comes next.</p></div><div class="top-actions"><button class="button" id="importBtn" title="Restore activities from a JSON backup">↥ Import</button><button class="button" id="icsBtn" title="Export reminders into Apple, Google or Outlook Calendar">↓ Calendar (.ics)</button><button class="button" id="csvBtn" title="Export all entries to a spreadsheet-compatible CSV">↓ CSV</button><button class="button primary" id="exportBtn" title="Save a JSON backup of all activities">↓ Save backup</button><input id="importFile" class="import-input" type="file" accept="application/json,.json" /></div></div>
-      <section class="stats" aria-label="Activity statistics"><div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M7 15l3 3 6-6"/></svg></div><div><div class="stat-val" id="loggedDays">0</div><div class="stat-name">Days recorded</div></div></div><div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></div><div><div class="stat-val" id="totalEntries">0</div><div class="stat-name">Total activities</div></div></div><div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></div><div><div class="stat-val" id="monthEntries">0</div><div class="stat-name">This month</div></div></div></section>
-      <div class="dashboard"><section class="card cal-card" aria-label="Monthly calendar"><div class="cal-header"><h2 class="cal-title" id="monthLabel"></h2><div class="cal-nav"><button class="icon-btn" id="prevMonth" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button><button class="button small" id="todayBtn">Today</button><button class="icon-btn" id="nextMonth" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div></div><div class="weekdays" aria-hidden="true"><span class="weekday">Mon</span><span class="weekday">Tue</span><span class="weekday">Wed</span><span class="weekday">Thu</span><span class="weekday">Fri</span><span class="weekday">Sat</span><span class="weekday">Sun</span></div><div class="cal-grid" id="calendarGrid" aria-label="Choose a date"></div><div class="cal-foot"><span class="legend-dot"></span>Green counts show activities; orange bells show reminders</div></section>
-      <section class="card day-card" aria-label="Selected date's activities"><div class="day-head"><div class="day-date-label">Your day in review</div><h2 class="day-heading" id="selectedDayHeading"></h2><div class="day-sub" id="selectedDaySub"></div></div><div class="entry-container" id="entries" aria-live="polite"></div><div class="composer"><h3 class="composer-title" id="formHeading">+ Add an activity for this date</h3><form id="entryForm"><label class="field-label" for="activityText">What did you do?</label><textarea class="field" id="activityText" maxlength="3000" placeholder="e.g. Practiced SQL joins, worked on a pipeline, went for a walk…" required></textarea><div class="form-row"><div><label class="field-label" for="activityCategory">Category</label><select class="field" id="activityCategory"><option value="Learning">📚 Learning</option><option value="Work">💻 Work</option><option value="Personal">🌻 Personal</option><option value="Health">♡ Health</option><option value="Other">◌ Other</option></select></div><div><label class="field-label" for="activityTime">Time (optional)</label><input class="field" type="time" id="activityTime" /></div></div><div class="form-actions"><button class="button" type="button" id="cancelEdit" hidden>Cancel edit</button><button class="button primary" id="saveEntry" type="submit">+ Add activity</button></div></form></div></section></div>
-
-      <section class="card remind-card" aria-label="Notefurl reminders">
-        <div class="remind-heading">
-          <div><h2 class="remind-title">⏰ Reminders for <span id="reminderDayLabel"></span></h2><p class="remind-sub">One-time or repeating reminders. Select any date above to review its alerts.</p></div>
-          <button class="button small" id="enableAlerts" type="button">Enable browser alerts</button>
+      <section class="hero" aria-labelledby="pageHeading">
+        <div class="orbit-art" aria-hidden="true"><i class="orbit"></i><i class="orbit two"></i><i class="orbit three"></i><i class="star"></i><i class="star two"></i><i class="star three"></i></div>
+        <div class="hero-copy"><p class="hero-today" id="heroToday"></p><h1 id="pageHeading">Activity calendar</h1></div>
+        <div class="quick-actions">
+          <button class="button" id="newReminder" title="New reminder (Alt+R)" aria-keyshortcuts="Alt+R" type="button"><span class="symbol" aria-hidden="true">＋</span>Reminder</button>
+          <button class="button primary" id="newActivity" title="New activity (Alt+N)" aria-keyshortcuts="Alt+N" type="button"><span class="symbol" aria-hidden="true">＋</span>Activity</button>
         </div>
-        <div class="remind-status" id="alertStatus" role="status">In-app alerts run while this page is open. Calendar exports help with alerts when it is closed.</div>
-        <div class="remind-columns">
-          <div><div class="remind-list" id="reminderList" aria-live="polite"></div></div>
-          <form class="remind-form" id="reminderForm">
-            <h3 id="reminderFormHeading">+ Set a reminder</h3>
-            <label class="field-label" for="reminderTitle">What should I remind you about?</label>
-            <input class="field" id="reminderTitle" type="text" maxlength="160" placeholder="e.g. Review SQL joins" required />
-            <div class="form-row"><div><label class="field-label" for="reminderDate">Date</label><input class="field" id="reminderDate" type="date" required /></div><div><label class="field-label" for="reminderTime">Time</label><input class="field" id="reminderTime" type="time" required /></div></div>
-            <label class="field-label" for="reminderRepeat">Repeat</label>
-            <select class="field" id="reminderRepeat"><option value="none">Never (one-time)</option><option value="daily">Every day</option><option value="weekly">Every week</option></select>
-            <div class="form-actions"><button type="button" class="button small" id="cancelReminder" hidden>Cancel edit</button><button class="button primary small" type="submit" id="saveReminder">+ Save reminder</button></div>
-          </form>
-        </div>
-        <p class="remind-note" id="reminderNote"><strong>For reliable alerts after closing the app:</strong> choose “Calendar (.ics)” and import the file into your device’s calendar with notifications enabled. Calendar apps differ in how they handle imported alarms. Browser notifications only work when supported and while Notefurl is open; no cloud sync is included.</p>
       </section>
-      <section class="card search-area" aria-label="Search logged activities"><h2 class="search-title">Find something you recorded</h2><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" class="field search-input" type="search" placeholder="Search across all your days…" aria-label="Search activities" /></div><div id="searchResults" class="search-results" aria-live="polite"></div></section>
-      <p class="privacy-note" id="privacyNote"><strong>Offline & private:</strong> This file works without internet in modern browsers. Activities and reminders are stored separately in this browser, not synced across devices. Use <strong>Save backup</strong> and <strong>Import</strong> to transfer data. Mobile file viewers may restrict storage; import a backup in a regular browser if needed.</p>
+      <div class="dashboard">
+        <section class="card cal-card" aria-label="Monthly calendar">
+          <div class="cal-header">
+            <div><h2 class="cal-title" id="monthLabel" aria-live="polite"></h2><p class="cal-stats" id="monthSummary"></p></div>
+            <div class="calendar-actions">
+              <button class="icon-btn" id="prevMonth" aria-label="Previous month" type="button">‹</button>
+              <button class="button" id="todayBtn" title="Today (Alt+T)" aria-keyshortcuts="Alt+T" type="button">Today</button>
+              <button class="icon-btn" id="nextMonth" aria-label="Next month" type="button">›</button>
+            </div>
+          </div>
+          <div class="cal-tools">
+            <div class="legend"><span><i aria-hidden="true"></i>Activity</span><span><i aria-hidden="true"></i>Reminder</span></div>
+            <label class="filter"><select id="categoryFilter" aria-label="Filter activities by category"><option value="">All categories</option><option>Learning</option><option>Work</option><option>Personal</option><option>Health</option><option>Other</option></select></label>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span class="weekday">Mon</span><span class="weekday">Tue</span><span class="weekday">Wed</span><span class="weekday">Thu</span><span class="weekday">Fri</span><span class="weekday">Sat</span><span class="weekday">Sun</span></div>
+          <div class="cal-grid" id="calendarGrid" aria-label="Choose a date. Use arrow keys to move between days."></div>
+        </section>
+        <div class="rail">
+          <section class="card day-card" aria-labelledby="selectedDayHeading">
+            <div class="day-head"><p class="day-date-label" id="dayLabel">Selected day</p><h2 class="day-heading" id="selectedDayHeading" tabindex="-1"></h2><p class="day-sub" id="selectedDaySub"></p></div>
+            <div class="tabs" role="tablist" aria-label="Selected day">
+              <button class="tab" type="button" id="activityTab" role="tab" aria-label="Journal" aria-controls="activityPanel" aria-selected="true">Journal<span id="dayActivityCount"></span></button>
+              <button class="tab" type="button" id="reminderTab" role="tab" aria-label="Reminders" aria-controls="reminderPanel" aria-selected="false" tabindex="-1">Reminders<span id="dayReminderCount"></span></button>
+            </div>
+            <div class="day-content" id="activityPanel" role="tabpanel" aria-labelledby="activityTab">
+              <div class="entry-container" id="entries" aria-live="polite"></div>
+              <button class="button add-line" id="addDayActivity" type="button">＋ Add activity</button>
+            </div>
+            <div class="day-content" id="reminderPanel" role="tabpanel" aria-labelledby="reminderTab" hidden>
+              <div class="remind-list" id="reminderList" aria-live="polite"></div>
+              <button class="button add-line" id="addDayReminder" type="button">＋ Set reminder</button>
+            </div>
+          </section>
+          <section class="card upcoming-card" aria-labelledby="upcomingHeading">
+            <div class="rail-heading"><h2 id="upcomingHeading">Coming up</h2><span>Next 7 days</span></div>
+            <ul id="upcomingList" class="upcoming-list"></ul>
+          </section>
+        </div>
+      </div>
     </main>
   </div>
+  <dialog id="activityDialog" aria-labelledby="formHeading">
+    <div class="dialog-head"><div><h2 id="formHeading">New activity</h2><p id="activityDateLabel"></p></div><form method="dialog"><button class="icon-btn" aria-label="Close activity form">×</button></form></div>
+    <form id="entryForm">
+      <label class="field-label" for="activityText">What did you do?</label>
+      <textarea class="field" id="activityText" maxlength="3000" placeholder="e.g. Practiced SQL joins" required autofocus></textarea>
+      <div class="form-row">
+        <div><label class="field-label" for="activityCategory">Category</label><select class="field" id="activityCategory"><option>Learning</option><option>Work</option><option>Personal</option><option>Health</option><option>Other</option></select></div>
+        <div><label class="field-label" for="activityTime">Time (optional)</label><input class="field" type="time" id="activityTime"></div>
+      </div>
+      <div class="form-actions"><button class="button" type="button" id="cancelEdit">Cancel</button><button class="button primary" id="saveEntry" type="submit">Save activity</button></div>
+    </form>
+  </dialog>
+  <dialog id="reminderDialog" aria-labelledby="reminderFormHeading">
+    <div class="dialog-head"><div><h2 id="reminderFormHeading">New reminder</h2></div><form method="dialog"><button class="icon-btn" aria-label="Close reminder form">×</button></form></div>
+    <form id="reminderForm">
+      <label class="field-label" for="reminderTitle">Reminder title</label>
+      <input class="field" id="reminderTitle" type="text" maxlength="160" placeholder="e.g. Review SQL joins" required autofocus>
+      <div class="form-row">
+        <div><label class="field-label" for="reminderDate">Date</label><input class="field" id="reminderDate" type="date" required></div>
+        <div><label class="field-label" for="reminderTime">Time</label><input class="field" id="reminderTime" type="time" required></div>
+      </div>
+      <label class="field-label" for="reminderRepeat">Repeat</label>
+      <select class="field" id="reminderRepeat"><option value="none">Once</option><option value="daily">Every day</option><option value="weekly">Every week</option></select>
+      <div class="form-actions"><button type="button" class="button" id="cancelReminder">Cancel</button><button class="button primary" type="submit" id="saveReminder">Save reminder</button></div>
+    </form>
+  </dialog>
+  <dialog id="searchDialog" aria-labelledby="searchHeading">
+    <div class="dialog-head"><div><h2 id="searchHeading">Search activities</h2></div><form method="dialog"><button class="icon-btn" aria-label="Close search">×</button></form></div>
+    <input id="searchInput" class="field" type="search" placeholder="Search by text, category or date…" aria-label="Search activities" autofocus>
+    <div id="searchResults" class="search-results" aria-live="polite"></div>
+  </dialog>
+  <dialog id="dataDialog" aria-labelledby="dataHeading">
+    <div class="dialog-head"><div><h2 id="dataHeading">Data and exports</h2><p id="privacyNote">Activities and reminders are stored in this browser.</p><p id="historyStats"></p></div><form method="dialog"><button class="icon-btn" aria-label="Close data settings">×</button></form></div>
+    <div class="data-list">
+      <button class="button primary" id="exportBtn" type="button">Save JSON backup</button>
+      <button class="button" id="importBtn" type="button">Import backup</button>
+      <button class="button" id="csvBtn" type="button">Export CSV</button>
+      <button class="button" id="icsBtn" type="button">Calendar (.ics)</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <div class="data-status">
+      <p id="alertStatus" role="status">In-app reminders run while Notefurl is open.</p>
+      <button class="button" id="enableAlerts" type="button">Enable browser alerts</button>
+      <p id="reminderNote">For alerts when Notefurl is closed, export reminders to a calendar with notifications enabled.</p>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     (async () => {
@@ -252,6 +321,7 @@
       const FIRED_STORE_KEY = 'daybook.reminders.fired.v2';
       const CATEGORIES = ['Learning', 'Work', 'Personal', 'Health', 'Other'];
       const $ = (id) => document.getElementById(id);
+      const app = document.querySelector('.app');
       const localToday = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-'); };
       const makeDate = (date) => new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1, Number(date.slice(8,10)),12,0,0);
       const dateKey = (y,m,d) => [y, String(m+1).padStart(2,'0'), String(d).padStart(2,'0')].join('-');
@@ -271,7 +341,15 @@
       let visibleMonth=Number(selectedDate.slice(5,7))-1;
       let editingId=null;
       let toastHandle=null;
-      const toast = (message) => {const el=$('toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.classList.remove('visible'),4000);};
+      const toast = message => {
+        const element = $('toast');
+        const container = document.querySelector('dialog[open]') || document.body;
+        if (element.parentElement !== container) container.append(element);
+        element.textContent = message;
+        element.classList.add('visible');
+        clearTimeout(toastHandle);
+        toastHandle = setTimeout(() => element.classList.remove('visible'), 4000);
+      };
       const readEntries = () => {
         try {
           const stored=localStorage.getItem(STORE_KEY);
@@ -295,53 +373,187 @@
           return false;
         }
       }
-      const sorted = (items) => [...items].sort((a,b)=>a.time.localeCompare(b.time)||a.createdAt.localeCompare(b.createdAt));
-      const countByDate=()=>entries.reduce((map,e)=>(map[e.date]=(map[e.date]||0)+1,map),{});
-      function renderStats(){const counts=countByDate();$('loggedDays').textContent=Object.keys(counts).length;$('totalEntries').textContent=entries.length;$('monthEntries').textContent=entries.filter(e=>e.date.startsWith(`${visibleYear}-${String(visibleMonth+1).padStart(2,'0')}-`)).length;}
-      function renderCalendar(){
-        $('monthLabel').textContent=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(visibleYear,visibleMonth,1));
-        const firstDay=(new Date(visibleYear,visibleMonth,1).getDay()+6)%7;
-        const dayCount=new Date(visibleYear,visibleMonth+1,0).getDate();
-        const map=countByDate(); let html='';
-        for(let i=0;i<firstDay;i++) html+='<div class="date empty" aria-hidden="true"></div>';
-        for(let d=1;d<=dayCount;d++){
-          const key=dateKey(visibleYear,visibleMonth,d),count=map[key]||0,remindCount=reminders.filter(r=>occursOn(r,key)).length;
-          const selected=key===selectedDate,today=key===localToday();
-          html+=`<button type="button" class="date ${selected?'selected':''} ${today?'today':''}" data-date="${key}" aria-label="${escapeHtml(fmtDate(key,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}, ${count} activities, ${remindCount} reminders" aria-pressed="${selected}"><span class="number">${d}</span>${count||remindCount?`<span class="day-indicators">${count?`<span class="count">${count}</span>`:''}${remindCount?`<span class="remind-count">⏰ ${remindCount}</span>`:''}</span>`:''}</button>`;
+      const sorted = items => [...items].sort((a,b) => a.time.localeCompare(b.time) || a.createdAt.localeCompare(b.createdAt));
+      const countLabel = (count, singular, plural = singular + 's') => `${count} ${count === 1 ? singular : plural}`;
+      const matchesCategory = entry => !$('categoryFilter').value || entry.category === $('categoryFilter').value;
+      const keyFor = date => dateKey(date.getFullYear(), date.getMonth(), date.getDate());
+      const shiftDate = (key, days) => {
+        const date = makeDate(key);
+        date.setDate(date.getDate() + days);
+        return keyFor(date);
+      };
+      function categoryClass(category) {
+        return 'cat-' + (CATEGORIES.includes(category) ? category.toLowerCase() : 'other');
+      }
+      function renderCalendar() {
+        const monthStart = dateKey(visibleYear, visibleMonth, 1);
+        const firstDay = (makeDate(monthStart).getDay() + 6) % 7;
+        const daysInMonth = new Date(visibleYear, visibleMonth + 1, 0).getDate();
+        const today = localToday();
+        const entriesByDay = new Map();
+        for (const entry of sorted(entries.filter(matchesCategory))) {
+          if (!entriesByDay.has(entry.date)) entriesByDay.set(entry.date, []);
+          entriesByDay.get(entry.date).push(entry);
         }
-        $('calendarGrid').innerHTML=html;
-        renderStats();
+        const monthDays = [...entriesByDay].filter(([key]) => key.slice(0, 7) === monthStart.slice(0, 7));
+        const monthTotal = monthDays.reduce((total, [, items]) => total + items.length, 0);
+        $('monthLabel').textContent = fmtDate(monthStart, { month:'long', year:'numeric' });
+        $('monthSummary').textContent = `${countLabel(monthTotal,'activity','activities')} · ${countLabel(monthDays.length,'active day')}`;
+
+        const grid = $('calendarGrid');
+        const focusedDate = grid.contains(document.activeElement) ? document.activeElement.dataset.date : null;
+        const cells = [];
+        const cellCount = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+        for (let offset = 0; offset < cellCount; offset++) {
+          const key = shiftDate(monthStart, offset - firstDay);
+          const outside = key.slice(0, 7) !== monthStart.slice(0, 7);
+          const dailyEntries = entriesByDay.get(key) || [];
+          const dailyReminders = reminders.filter(reminder => occursOn(reminder, key)).sort((a,b) => a.time.localeCompare(b.time));
+          const selected = key === selectedDate;
+          const dateLabel = fmtDate(key, { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+          const categories = [...new Set(dailyEntries.map(entry => entry.category))];
+          const featuredReminder = dailyReminders.find(reminder => reminder.repeat === 'none' || reminder.date === key || selected);
+          const activityPreviews = dailyEntries.slice(0, featuredReminder ? 1 : 2)
+            .map(entry => `<span class="date-preview ${categoryClass(entry.category)}">${escapeHtml(entry.text)}</span>`).join('');
+          const reminderPreview = featuredReminder
+            ? `<span class="date-preview reminder-preview" data-show-reminders>${escapeHtml(featuredReminder.title)}</span>`
+            : '';
+          cells.push(`<button type="button" class="date${selected?' selected':''}${key===today?' today':''}${outside?' outside':''}" data-date="${key}"
+            tabindex="${selected?0:-1}" aria-pressed="${selected}" ${key===today?'aria-current="date"':''}
+            aria-label="${escapeHtml(dateLabel)}, ${countLabel(dailyEntries.length,'activity','activities')}, ${countLabel(dailyReminders.length,'reminder')}">
+            <span class="date-top" aria-hidden="true"><span class="number">${Number(key.slice(-2))}</span><span class="date-meta">
+              ${dailyEntries.length ? `<span class="date-activity-count">${dailyEntries.length}</span>` : ''}
+              ${dailyReminders.length ? '<span class="reminder-marker" data-show-reminders></span>' : ''}
+            </span></span>
+            <span class="date-dots" aria-hidden="true">${categories.map(category => `<i class="${categoryClass(category)}"></i>`).join('')}</span>
+            ${activityPreviews}${reminderPreview}
+          </button>`);
+        }
+        grid.innerHTML = cells.join('');
+        if (focusedDate) grid.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
       }
-      function categoryClass(cat){return ({Learning:'cat-learning',Work:'cat-work',Personal:'cat-personal',Health:'cat-health',Other:'cat-other'})[cat]||'cat-other';}
-      function renderDay(){
-        $('selectedDayHeading').textContent=fmtDate(selectedDate,{weekday:'long',month:'long',day:'numeric'});
-        const dayEntries=sorted(entries.filter(e=>e.date===selectedDate));
-        $('selectedDaySub').textContent=`${fmtDate(selectedDate,{year:'numeric'})} · ${dayEntries.length} ${dayEntries.length===1?'activity':'activities'} recorded`;
-        if(!dayEntries.length){$('entries').innerHTML=`<div class="empty-day"><div class="empty-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v14H4zM8 3v4m8-4v4M4 10h16M9 15h6"/></svg></div><strong>Nothing recorded yet</strong><p>What happened on this day? Add an activity below to start your timeline.</p></div>`;return;}
-        $('entries').innerHTML=dayEntries.map(e=>`<article class="entry"><div class="entry-row"><span class="pill ${categoryClass(e.category)}">${escapeHtml(e.category)}</span>${e.time?`<span class="entry-time">${escapeHtml(e.time)}</span>`:''}<div class="entry-actions"><button class="button small ghost" data-action="edit" data-id="${escapeHtml(e.id)}" aria-label="Edit activity">Edit</button><button class="button small ghost danger" data-action="delete" data-id="${escapeHtml(e.id)}" aria-label="Delete activity">Delete</button></div></div><p class="entry-text">${escapeHtml(e.text)}</p></article>`).join('');
+      function renderDay() {
+        const dayEntries = sorted(entries.filter(entry => entry.date === selectedDate && matchesCategory(entry)));
+        const today = selectedDate === localToday();
+        $('dayLabel').textContent = today ? 'Today' : 'Selected day';
+        $('selectedDayHeading').textContent = fmtDate(selectedDate,{weekday:'long',month:'long',day:'numeric'});
+        $('selectedDaySub').textContent = fmtDate(selectedDate, { year:'numeric' });
+        $('dayActivityCount').textContent = dayEntries.length;
+        if (!dayEntries.length) {
+          const message = $('categoryFilter').value ? 'No activities in this category' : 'No activities yet';
+          $('entries').innerHTML = `<div class="empty-day"><span class="empty-mark" aria-hidden="true">✦</span><strong>${message}</strong></div>`;
+          return;
+        }
+        $('entries').innerHTML = dayEntries.map(e=>`<article class="entry"><div class="entry-row"><span class="pill ${categoryClass(e.category)}">${escapeHtml(e.category)}</span>${e.time?`<span class="entry-time">${escapeHtml(e.time)}</span>`:''}<div class="entry-actions"><button class="button small ghost" data-action="edit" data-id="${escapeHtml(e.id)}" aria-label="Edit activity">Edit</button><button class="button small ghost danger" data-action="delete" data-id="${escapeHtml(e.id)}" aria-label="Delete activity">Delete</button></div></div><p class="entry-text">${escapeHtml(e.text)}</p></article>`).join('');
       }
-      function renderSearch(){
-        const query=$('searchInput').value.trim().toLocaleLowerCase();
-        const res=$('searchResults');if(!query){res.classList.remove('visible');res.innerHTML='';return;}
-        const matches=entries.filter(e=>`${e.text} ${e.category} ${e.date}`.toLocaleLowerCase().includes(query)).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time)).slice(0,75);
-        res.classList.add('visible');
-        res.innerHTML=matches.length?matches.map(e=>`<button class="search-item" type="button" data-date="${e.date}"><span>${escapeHtml(fmtDate(e.date,{day:'numeric',month:'short',year:'numeric'}))} · ${escapeHtml(e.category)}</span><b>${escapeHtml(e.text)}</b></button>`).join(''):'<p class="search-empty">No matching activities found.</p>';
+      function renderSearch() {
+        const query = $('searchInput').value.trim().toLocaleLowerCase();
+        const results = $('searchResults');
+        const matches = entries.filter(entry => `${entry.text} ${entry.category} ${entry.date}`.toLocaleLowerCase().includes(query))
+          .sort((a,b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time)).slice(0, query ? 75 : 5);
+        results.innerHTML = matches.length
+          ? matches.map(entry => `<button class="search-item" type="button" data-date="${entry.date}" data-entry="${escapeHtml(entry.id)}"><span>${escapeHtml(fmtDate(entry.date, {day:'numeric',month:'short',year:'numeric'}))} · ${escapeHtml(entry.category)}</span><b>${escapeHtml(entry.text)}</b></button>`).join('')
+          : `<p class="quiet">${query ? 'No matching activities.' : 'Your latest activities will appear here.'}</p>`;
       }
-      function render(){renderCalendar();renderDay();renderReminders();renderSearch();}
-      function clearEdit(){editingId=null;$('entryForm').reset();$('formHeading').textContent='+ Add an activity for this date';$('saveEntry').textContent='+ Add activity';$('cancelEdit').hidden=true;}
-      function chooseDate(date){if(!isValidDate(date))return;selectedDate=date;visibleYear=Number(date.slice(0,4));visibleMonth=Number(date.slice(5,7))-1;clearEdit();clearReminderEdit();render();}
-      function moveMonth(delta){const d=new Date(visibleYear,visibleMonth+delta,1);visibleYear=d.getFullYear();visibleMonth=d.getMonth();renderCalendar();}
-      function editEntry(id){const e=entries.find(item=>item.id===id);if(!e)return;editingId=id;$('activityText').value=e.text;$('activityTime').value=e.time;$('activityCategory').value=e.category;$('formHeading').textContent='Edit your activity';$('saveEntry').textContent='Save changes';$('cancelEdit').hidden=false;$('activityText').focus();}
+      function renderUpcoming() {
+        const today = localToday();
+        const now = new Date().toTimeString().slice(0, 5);
+        const days = Array.from({length:7}, (_, index) => shiftDate(today, index));
+        const items = reminders.flatMap(reminder => {
+          const date = days.find(key => occursOn(reminder, key) && (key !== today || reminder.time >= now));
+          return date ? [{ date, reminder }] : [];
+        }).sort((a,b) => a.date.localeCompare(b.date) || a.reminder.time.localeCompare(b.reminder.time));
+        const list = $('upcomingList');
+        if (list.contains(document.activeElement)) return;
+        list.innerHTML = items.map(({date, reminder}) => {
+          const label = date === today ? 'Today' : fmtDate(date, {day:'numeric',month:'short'});
+          return `<li><button type="button" data-date="${date}"><i class="reminder-marker" aria-hidden="true"></i><strong>${escapeHtml(reminder.title)}</strong><time datetime="${date}T${reminder.time}">${label} · ${reminder.time}</time></button></li>`;
+        }).join('') || '<li class="quiet">No upcoming reminders.</li>';
+      }
+      function render() {
+        renderCalendar();
+        renderDay();
+        renderReminders();
+        renderUpcoming();
+        renderSearch();
+      }
+      function selectDayTab(tab, focus = false) {
+        const isJournal = tab === 'activity';
+        $('activityTab').setAttribute('aria-selected', isJournal);
+        $('activityTab').tabIndex = isJournal ? 0 : -1;
+        $('reminderTab').setAttribute('aria-selected', !isJournal);
+        $('reminderTab').tabIndex = isJournal ? -1 : 0;
+        $('activityPanel').hidden = !isJournal;
+        $('reminderPanel').hidden = isJournal;
+        if (focus) $(tab + 'Tab').focus();
+      }
+      function clearEdit() {
+        editingId = null;
+        $('entryForm').reset();
+        $('formHeading').textContent = 'New activity';
+        $('saveEntry').textContent = 'Save activity';
+      }
+      function chooseDate(date) {
+        if (!isValidDate(date)) return;
+        selectedDate = date;
+        visibleYear = Number(date.slice(0,4));
+        visibleMonth = Number(date.slice(5,7)) - 1;
+        clearEdit();
+        clearReminderEdit();
+        render();
+      }
+      function moveMonth(delta) {
+        const month = new Date(visibleYear, visibleMonth + delta, 1);
+        const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        month.setDate(Math.min(lastDay, makeDate(selectedDate).getDate()));
+        chooseDate(keyFor(month));
+      }
+      function openActivity() {
+        $('activityDateLabel').textContent = fmtDate(selectedDate, {weekday:'long', day:'numeric', month:'long'});
+        $('activityDialog').showModal();
+        $('activityText').focus();
+      }
+      function editEntry(id) {
+        const entry = entries.find(item => item.id === id);
+        if (!entry) return;
+        clearEdit();
+        editingId = id;
+        $('activityText').value = entry.text;
+        $('activityTime').value = entry.time;
+        $('activityCategory').value = entry.category;
+        $('formHeading').textContent = 'Edit activity';
+        $('saveEntry').textContent = 'Save changes';
+        openActivity();
+      }
       $('entryForm').addEventListener('submit',async event=>{
         event.preventDefault();const text=$('activityText').value.trim(),time=$('activityTime').value,category=$('activityCategory').value;
         if(!text)return toast('Write a short note about your activity.');
         if(!isValidTime(time))return toast('The time is not valid.');
         if(editingId){const e=entries.find(item=>item.id===editingId);if(e){e.text=text;e.time=time;e.category=category;e.updatedAt=new Date().toISOString();}}else{entries.push({id:uid(),date:selectedDate,text,time,category,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});}
         const savedDate=selectedDate;
-        const saved=saveChanges('entries');clearEdit();render();
+        const saved=saveChanges('entries');
+        $('activityDialog').close();
+        if ($('categoryFilter').value && $('categoryFilter').value !== category) $('categoryFilter').value = '';
+        clearEdit();
+        selectDayTab('activity');
+        render();
         if(await saved)toast('Activity saved for '+fmtDate(savedDate,{day:'numeric',month:'short',year:'numeric'}));
       });
-      $('calendarGrid').addEventListener('click',event=>{const node=event.target.closest('[data-date]');if(node)chooseDate(node.dataset.date);});
+      $('calendarGrid').addEventListener('click', event => {
+        const date = event.target.closest('[data-date]');
+        if (!date) return;
+        chooseDate(date.dataset.date);
+        if (event.target.closest('[data-show-reminders]')) selectDayTab('reminder');
+        $('calendarGrid').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+      });
+      $('calendarGrid').addEventListener('keydown', event => {
+        const delta = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[event.key];
+        const date = event.target.closest('[data-date]');
+        if (!date || typeof delta !== 'number') return;
+        event.preventDefault();
+        chooseDate(shiftDate(date.dataset.date, delta));
+        $('calendarGrid').querySelector('[aria-pressed="true"]')?.focus();
+      });
       $('entries').addEventListener('click',async event=>{const btn=event.target.closest('[data-action]');if(!btn)return;const id=btn.dataset.id;
         if(btn.dataset.action==='edit')editEntry(id);
         if(btn.dataset.action==='delete'){
@@ -351,8 +563,76 @@
           if(await saved)toast('Activity deleted.');
         }
       });
-      $('prevMonth').addEventListener('click',()=>moveMonth(-1));$('nextMonth').addEventListener('click',()=>moveMonth(1));$('todayBtn').addEventListener('click',()=>chooseDate(localToday()));$('sideToday').addEventListener('click',()=>chooseDate(localToday()));$('sideCalendar').addEventListener('click',()=>{clearEdit();render();});$('cancelEdit').addEventListener('click',clearEdit);$('searchInput').addEventListener('input',renderSearch);
-      $('searchResults').addEventListener('click',event=>{const btn=event.target.closest('[data-date]');if(!btn)return;chooseDate(btn.dataset.date);$('searchInput').value='';renderSearch();$('selectedDayHeading').scrollIntoView({behavior:'smooth',block:'center'});});
+      $('prevMonth').addEventListener('click', () => moveMonth(-1));
+      $('nextMonth').addEventListener('click', () => moveMonth(1));
+      $('todayBtn').addEventListener('click', () => chooseDate(localToday()));
+      $('categoryFilter').addEventListener('change', () => { renderCalendar(); renderDay(); });
+      $('activityTab').addEventListener('click', () => selectDayTab('activity'));
+      $('reminderTab').addEventListener('click', () => selectDayTab('reminder'));
+      $('activityTab').parentElement.addEventListener('keydown', event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const journal = $('activityTab').getAttribute('aria-selected') === 'true';
+        selectDayTab(event.key === 'Home' || (event.key !== 'End' && !journal) ? 'activity' : 'reminder', true);
+      });
+      function newActivity() {
+        clearEdit();
+        if ($('categoryFilter').value) $('activityCategory').value = $('categoryFilter').value;
+        openActivity();
+      }
+      function newReminder() {
+        clearReminderEdit();
+        $('reminderDialog').showModal();
+        $('reminderTitle').focus();
+      }
+      for (const id of ['newActivity','addDayActivity']) $(id).addEventListener('click', newActivity);
+      for (const id of ['newReminder','addDayReminder']) $(id).addEventListener('click', newReminder);
+      $('cancelEdit').addEventListener('click', () => $('activityDialog').close());
+      $('cancelReminder').addEventListener('click', () => $('reminderDialog').close());
+      $('activityDialog').addEventListener('close', clearEdit);
+      $('reminderDialog').addEventListener('close', clearReminderEdit);
+      $('openData').addEventListener('click', () => {
+        const days = new Set(entries.map(entry => entry.date)).size;
+        $('historyStats').textContent = `${countLabel(entries.length,'activity','activities')} across ${countLabel(days,'recorded day')}`;
+        $('dataDialog').showModal();
+      });
+      function openSearch() {
+        renderSearch();
+        $('searchDialog').showModal();
+        $('searchInput').focus();
+      }
+      $('openSearch').addEventListener('click', openSearch);
+      $('searchInput').addEventListener('input', renderSearch);
+      $('searchInput').addEventListener('keydown', event => {
+        if (event.key === 'Enter') $('searchResults').querySelector('button')?.click();
+      });
+      $('searchResults').addEventListener('click', event => {
+        const result = event.target.closest('[data-date]');
+        if (!result) return;
+        $('searchDialog').close();
+        $('categoryFilter').value = '';
+        chooseDate(result.dataset.date);
+        selectDayTab('activity');
+        $('searchInput').value = '';
+        $('selectedDayHeading').focus();
+        const entry = [...$('entries').querySelectorAll('[data-action="edit"]')].find(button => button.dataset.id === result.dataset.entry);
+        entry?.closest('.entry').scrollIntoView({block:'nearest'});
+      });
+      $('upcomingList').addEventListener('click', event => {
+        const item = event.target.closest('[data-date]');
+        if (!item) return;
+        chooseDate(item.dataset.date);
+        selectDayTab('reminder');
+        $('selectedDayHeading').focus();
+      });
+      document.addEventListener('keydown', event => {
+        if (app.inert || event.defaultPrevented || event.repeat || event.ctrlKey || !event.altKey || event.metaKey
+          || document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable]')) return;
+        const action = {'/':openSearch, n:newActivity, r:newReminder, t:() => chooseDate(localToday())}[event.key.toLowerCase()];
+        if (typeof action !== 'function') return;
+        event.preventDefault();
+        action();
+      });
       async function exportDownload(data,mime,kind,basename,message){
         try {
           const date=localToday();
@@ -417,18 +697,18 @@
       }
       function clearReminderEdit(){
         editingReminderId=null;$('reminderForm').reset();$('reminderDate').value=selectedDate;
-        $('reminderFormHeading').textContent='+ Set a reminder';$('saveReminder').textContent='+ Save reminder';$('cancelReminder').hidden=true;
+        $('reminderFormHeading').textContent='New reminder';$('saveReminder').textContent='Save reminder';
       }
       function renderReminders(){
-        $('reminderDayLabel').textContent=fmtDate(selectedDate,{day:'numeric',month:'short',year:'numeric'});
         const todayReminders=reminders.filter(r=>occursOn(r,selectedDate)).sort((a,b)=>a.time.localeCompare(b.time));
         const list=$('reminderList');
-        if(!todayReminders.length){list.innerHTML='<div class="remind-empty">No reminders on this date yet. Add one to plan ahead.</div>';return;}
+        $('dayReminderCount').textContent = todayReminders.length;
+        if(!todayReminders.length){list.innerHTML='<div class="remind-empty"><span class="empty-mark" aria-hidden="true">◇</span><strong>No reminders for this day</strong></div>';return;}
         const now=new Date(),isToday=selectedDate===localToday();const nowTime=[String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0')].join(':');
         list.innerHTML=todayReminders.map(r=>{
           const overdue=isToday&&r.time<nowTime;
           const repetition=r.repeat==='daily'?'Repeats daily':r.repeat==='weekly'?'Repeats weekly':'One-time';
-          return `<article class="remind-item"><span class="remind-icon" aria-hidden="true">🔔</span><div class="remind-info"><strong>${escapeHtml(r.title)}</strong><div class="remind-meta"><span class="${overdue?'due':''}">${escapeHtml(r.time)}${overdue?' · Earlier today':''}</span> · ${repetition}</div></div><div class="remind-actions"><button type="button" class="button small ghost" data-reminder-action="edit" data-reminder-id="${escapeHtml(r.id)}">Edit</button><button type="button" class="button small ghost danger" data-reminder-action="delete" data-reminder-id="${escapeHtml(r.id)}">Delete</button></div></article>`;
+          return `<article class="remind-item"><span class="remind-icon" aria-hidden="true">◆</span><div class="remind-info"><strong>${escapeHtml(r.title)}</strong><div class="remind-meta"><span class="${overdue?'due':''}">${escapeHtml(r.time)}${overdue?' · Earlier today':''}</span> · ${repetition}</div></div><div class="remind-actions"><button type="button" class="button small ghost" data-reminder-action="edit" data-reminder-id="${escapeHtml(r.id)}">Edit</button><button type="button" class="button small ghost danger" data-reminder-action="delete" data-reminder-id="${escapeHtml(r.id)}">Delete</button></div></article>`;
         }).join('');
       }
       $('reminderForm').addEventListener('submit',async e=>{
@@ -438,7 +718,11 @@
           Object.assign(r,{title,date,time,repeat,updatedAt:new Date().toISOString()});
         }else{reminders.push({id:uid(),title,date,time,repeat,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});}
         selectedDate=date;visibleYear=+date.slice(0,4);visibleMonth=+date.slice(5,7)-1;
-        const saved=saveChanges('reminders');clearReminderEdit();render();
+        const saved=saveChanges('reminders');
+        $('reminderDialog').close();
+        clearReminderEdit();
+        selectDayTab('reminder');
+        render();
         if(await saved)toast('Reminder saved.');
       });
       $('reminderList').addEventListener('click',async e=>{
@@ -446,7 +730,8 @@
         const id=el.dataset.reminderId,reminder=reminders.find(r=>r.id===id);if(!reminder)return;
         if(el.dataset.reminderAction==='edit'){
           editingReminderId=id;$('reminderTitle').value=reminder.title;$('reminderDate').value=reminder.date;$('reminderTime').value=reminder.time;$('reminderRepeat').value=reminder.repeat;
-          $('reminderFormHeading').textContent='Edit reminder';$('saveReminder').textContent='Save changes';$('cancelReminder').hidden=false;
+          $('reminderFormHeading').textContent='Edit reminder';$('saveReminder').textContent='Save changes';
+          $('reminderDialog').showModal();
           $('reminderTitle').focus();
         }else if(el.dataset.reminderAction==='delete'){
           if(!confirm('Delete this reminder (including future repeats)?'))return;
@@ -455,7 +740,6 @@
           if(await saved)toast('Reminder deleted.');
         }
       });
-      $('cancelReminder').addEventListener('click',clearReminderEdit);
       function showAlertStatus(){
         const support=typeof Notification!=='undefined';
         const permission=support?Notification.permission:'unavailable';
@@ -532,19 +816,40 @@
         await saveChanges('entries');
       }
 
-      let lastRenderedDay=localToday();
+      const THEME_KEY = 'notefurl.appearance.v1';
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (['light','dark'].includes(savedTheme)) $('themeMode').value = savedTheme;
+      } catch {}
+      function applyTheme(hour = new Date().getHours()) {
+        const mode = $('themeMode').value;
+        document.documentElement.dataset.theme = mode === 'auto' ? (hour >= 18 || hour < 6 ? 'dark' : 'light') : mode;
+      }
+      $('themeMode').addEventListener('change', () => {
+        try { localStorage.setItem(THEME_KEY, $('themeMode').value); } catch {}
+        applyTheme();
+      });
+      let lastRenderedDay = localToday();
+      let lastUpcomingMinute;
       function updateClock() {
-        const hour=new Date().getHours();
-        document.documentElement.dataset.theme=hour>=18||hour<6?'dark':'light';
-        const day=localToday();
+        const now = new Date();
+        applyTheme(now.getHours());
+        const day = localToday();
+        const minute = Math.floor(+now / 60_000);
+        if (minute !== lastUpcomingMinute) {
+          lastUpcomingMinute = minute;
+          renderUpcoming();
+        }
         if(day!==lastRenderedDay){
           lastRenderedDay=day;
+          $('heroToday').textContent = fmtDate(day, {weekday:'long', day:'numeric', month:'long'});
           renderCalendar();
+          renderDay();
           renderReminders();
         }
       }
 
-      updateClock();
+      applyTheme();
       if(desktop){
         desktop.onReminders(titles=>{
           toast('⏰ '+titles.join(' · '));
@@ -558,10 +863,8 @@
             ? 'Reminders run while Notefurl is open, including when minimized. Check system notification settings for desktop banners.'
             : 'Reminders run while Notefurl is open. In-app alerts are available on this desktop.';
           $('reminderNote').textContent='For alerts after quitting Notefurl, export Calendar (.ics) and import it into a calendar with notifications enabled.';
-          $('dataLocation').textContent='on this device';
           $('privacyNote').textContent='Notefurl works offline. Use Save backup and Import to transfer entries and reminders between installations.';
         }catch{
-          document.querySelector('.app').inert=true;
           toast('Notefurl could not read its local data. Reopen the app to try again.');
           clearTimeout(toastHandle);
           return;
@@ -571,7 +874,9 @@
         await seedExampleActivity();
         showAlertStatus();
       }
+      $('heroToday').textContent = fmtDate(lastRenderedDay, {weekday:'long', day:'numeric', month:'long'});
       clearReminderEdit();render();
+      app.inert = false;
       if(!desktop){checkReminders();setInterval(checkReminders,15000);}
       setInterval(updateClock,15_000);
       window.addEventListener('focus',updateClock);

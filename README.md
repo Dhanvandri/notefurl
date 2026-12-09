@@ -12,18 +12,22 @@ Notefurl is also a modern way to keep a diary. Use the same calendar for persona
 - **macOS** — open the `.dmg` and drag Notefurl to Applications. Check **Apple menu → About This Mac** to find your chip or processor.
 - **Linux** — make the `.AppImage` executable, then run it.
 
+To update an existing installation, quit Notefurl and install the new build over the existing app. On Linux, replace the old AppImage. The update uses the same local profile, including activities and reminders saved under Daybook.
+
 Windows builds are unsigned. macOS builds use ad-hoc signing and aren't notarized. Your operating system may warn you or block the downloaded package. If it does, use the source commands below. Linux AppImages require FUSE on most distributions. On supported builds, `./Notefurl-<version>-linux-x86_64.AppImage --appimage-extract-and-run` is another way to start the app if FUSE is unavailable. Replace the placeholder with the package filename. The AppImage launches with Electron’s sandbox and requires a Linux system that supports it.
 
 ## Record your day and manage reminders
 
-- Choose a calendar date, write an activity, and optionally add a time and category. Use search to find an older entry.
+- Choose a date to open its journal and reminders. Calendar tiles preview activities, and the category filter narrows the calendar and journal together. Use Search to find an older entry.
+- Use the quick capture buttons or press `Alt+N` for an activity, `Alt+R` for a reminder, `Alt+/` for search, and `Alt+T` for today. Arrow keys move between calendar dates.
 - Choose a local date and time for a one-time, daily, or weekly reminder. Notefurl checks while open or minimized. Native banners depend on your notification settings. Closing the last window quits the app on Windows and Linux. On macOS, it stays running until you choose **Quit Notefurl**.
+- **Coming up** shows the next occurrence of upcoming reminders over the next seven days.
 - For alerts when Notefurl has quit, export **Calendar (.ics)** and import the file into a calendar app that supports imported alarms.
-- Notefurl switches to dark mode at 6 p.m. and back to light mode at 6 a.m. in your local time.
+- **Auto** switches to dark mode at 6 p.m. and back to light mode at 6 a.m. in your local time. Choose **Light** or **Dark** to pin a theme.
 
 ## Back up and move your data
 
-Click **Save backup** to export a JSON file with activities and reminders. Click **Import** to merge a version 1 or 2 backup into another Notefurl installation. Earlier Daybook backups can also be imported. Import matches records by ID and retains other records already present. Use **CSV** for a spreadsheet of activities. Keep personal exports outside the repository.
+Open **Data** to save a JSON backup or import a version 1 or 2 backup. Earlier Daybook backups can also be imported. Import matches records by ID and retains other records already present. Use **Export CSV** for a spreadsheet of activities. Keep personal exports outside the repository.
 
 Notefurl opens the existing `daybook-data.json` in the original Daybook profile so activities, reminders and their history carry over. The browser edition uses a separate browser profile. For a local browser version, open the root [index.html](index.html). Use JSON backup and import to move between the two editions.
 
