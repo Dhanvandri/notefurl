@@ -103,5 +103,16 @@ jobs:
           done
           sha256sum "${installers[@]}" > SHA256SUMS.txt
           gh release create "v$version" "${installers[@]}" SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Notefurl $version" \
-            --notes 'Notefurl continues Daybook’s offline journal. Existing activities, reminders, and older JSON backups remain compatible. Windows packages are unsigned. macOS packages use ad hoc signatures and lack Apple notarization.'
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Notefurl $version" --notes-file - <<'RELEASE_NOTES'
+          ## Redesigned activity calendar
+
+          - A softly animated orbital header, a new day and night palette, and color-coded activity previews on the calendar.
+          - A day panel with journal and reminder tabs, category filtering, keyboard navigation, and quick capture.
+          - **Coming up** shows the next occurrence of reminders scheduled within seven days. **Auto** switches at 6 a.m. and 6 p.m. local time.
+
+          ## Update your installation
+
+          Quit Notefurl and replace the installed app with the build for your platform. On Linux, replace the old AppImage and mark the new file executable. Existing Daybook and Notefurl activities, reminders, and JSON backups remain compatible. Compare your download against `SHA256SUMS.txt`.
+
+          The Windows installer is unsigned. The macOS builds are ad hoc signed and lack Apple notarization.
+          RELEASE_NOTES
