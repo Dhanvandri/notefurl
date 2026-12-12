@@ -16,6 +16,14 @@ To update an existing installation, quit Notefurl and install the new build over
 
 Windows builds are unsigned. macOS builds use ad-hoc signing and aren't notarized. Your operating system may warn you or block the downloaded package. If it does, use the source commands below. Linux AppImages require FUSE on most distributions. On supported builds, `./Notefurl-<version>-linux-x86_64.AppImage --appimage-extract-and-run` is another way to start the app if FUSE is unavailable. Replace the placeholder with the package filename. The AppImage launches with Electron’s sandbox and requires a Linux system that supports it.
 
+## Optional AI and local security
+
+In the desktop app, open **Data → Ask Notefurl** to enable local AI. Quick can search, add activities and set reminders. Plan can also propose moving named items. AI starts off by default. Downloading a model and engine contacts Hugging Face and GitHub. Questions run on your device.
+
+**Review every proposed change.** AI can make mistakes. Instructions hidden in pasted text or calendar content can mislead the model (prompt injection). Check the activity, date, time and repeat setting before confirming. Cancel any unexpected suggestion.
+
+**Protect your device.** Notefurl does not encrypt calendar files, backups or temporary AI prompts. Someone with access to your unlocked account could read or change your calendar and approve suggestions. Notefurl verifies model and engine files before use, but someone who controls your device could also tamper with the app or its checks. Lock your screen, use device encryption and keep backups private.
+
 ## Record your day and manage reminders
 
 - Choose a date to open its journal and reminders. Calendar tiles preview activities, and the category filter narrows the calendar and journal together. Use Search to find an older entry.

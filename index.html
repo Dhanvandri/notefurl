@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>Notefurl 2.3.0 — Activity Calendar & Reminders</title>
+  <title>Notefurl 2.4.0 — Activity Calendar & Reminders</title>
   <style>
     :root {
       color-scheme:light;
@@ -202,6 +202,27 @@
       .number {min-width:20px;height:22px;font-size:13px}.date-activity-count {display:none}.date-preview {display:none}.date-dots {display:flex;padding-left:3px}
     }
     @media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    .ai-switch {display:flex;align-items:center;gap:16px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0;cursor:pointer}
+    .ai-switch small,.ai-mode small {display:block;font-size:12px;color:var(--muted);margin-top:3px}
+    .ai-switch input {appearance:none;flex:none;width:44px;height:26px;border-radius:32px;background:var(--muted);padding:4px;cursor:pointer}
+    .ai-switch input::before {display:block;content:"";width:18px;height:18px;background:var(--paper);border-radius:50%;transition:transform .15s}
+    .ai-switch input:checked {background:var(--accent)}
+    .ai-switch input:checked::before {transform:translateX(18px)}
+    #openAI {background:var(--wash);color:var(--accent)}
+    #aiDialog {width:min(570px,100% - 26px);background:linear-gradient(160deg,var(--wash),transparent 190px),var(--paper)}
+    .ai-mode {border-radius:14px;text-align:left;padding:13px;display:block;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+    .ai-mode[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent);color:var(--accent)}
+    .ai-row {display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+    .ai-row .quiet {flex:1;min-width:145px}
+    #aiDialog .form-row {margin-bottom:8px}
+    #aiDialog textarea {margin-top:8px;min-height:80px;background:var(--paper)}
+    #aiDialog details {padding-block:7px;border-bottom:1px solid var(--line);margin-bottom:10px;font-size:13px}
+    #aiDialog summary {cursor:pointer;color:var(--accent);font-weight:620}
+    #aiResult {max-height:32vh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+    #aiResult p {padding:10px 8px;border-top:1px solid var(--line);font-size:14px}
+    #aiResult .conflict {color:var(--danger);font-weight:600}
+    #aiStatus {margin:9px 0;color:var(--accent);font-weight:620;overflow-wrap:anywhere}
+    @media(max-width:740px) {.toolbar kbd,#openAI .wide-label {display:none}}
   </style>
 </head>
 <body>
@@ -209,6 +230,7 @@
     <header class="topbar"><div class="top-inner">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Notefurl</div>
       <div class="toolbar">
+        <button class="button" id="openAI" type="button" hidden aria-label="Ask Notefurl" title="Ask Notefurl"><span aria-hidden="true">✦</span><span class="wide-label">Ask Notefurl</span></button>
         <button class="button" id="openSearch" aria-label="Search activities" aria-keyshortcuts="Alt+/" type="button"><span class="symbol" aria-hidden="true">⌕</span><span class="wide-label">Search</span><kbd aria-hidden="true">Alt /</kbd></button>
         <label class="theme-control"><span class="symbol" aria-hidden="true">◐</span><select id="themeMode" aria-label="Appearance" title="Automatic theme switches at 6 p.m. and 6 a.m."><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
         <button class="button" id="openData" aria-label="Data and exports" type="button"><span class="symbol" aria-hidden="true">⋯</span><span class="wide-label">Data</span></button>
@@ -304,10 +326,47 @@
       <button class="button" id="icsBtn" type="button">Calendar (.ics)</button>
       <input id="importFile" type="file" accept="application/json,.json" hidden>
     </div>
+    <p class="quiet" id="deviceNotice"><strong>Protect your calendar.</strong> Notefurl does not encrypt entries, reminders or backups. Anyone with access to your unlocked account could read or change them. Lock your device and keep backups private.</p>
+    <label class="ai-switch" id="aiSwitch" hidden>
+      <span><strong>✦ Ask Notefurl</strong><small id="aiOptInNotice">Optional AI runs locally. Misleading instructions in pasted text can affect its answers. Review every proposed change. Turning AI off keeps downloaded files.</small></span>
+      <input type="checkbox" role="switch" id="aiEnabled" aria-label="Enable Ask Notefurl" aria-describedby="aiOptInNotice deviceNotice">
+    </label>
     <div class="data-status">
       <p id="alertStatus" role="status">In-app reminders run while Notefurl is open.</p>
       <button class="button" id="enableAlerts" type="button">Enable browser alerts</button>
       <p id="reminderNote">For alerts when Notefurl is closed, export reminders to a calendar with notifications enabled.</p>
+    </div>
+  </dialog>
+  <dialog id="aiDialog" aria-labelledby="aiHeading" aria-describedby="aiNotice">
+    <div class="dialog-head">
+      <div><h2 id="aiHeading">✦ Ask Notefurl</h2><p id="aiNotice">AI can make mistakes or follow instructions hidden in pasted text. Check each date, time and repeat setting before confirming. Temporary prompts are unencrypted. Use AI only on a device you trust.</p></div>
+      <form method="dialog"><button class="icon-btn" id="aiClose" aria-label="Close Ask Notefurl">×</button></form>
+    </div>
+    <div class="form-row" role="group" aria-label="Choose a model">
+      <button class="ai-mode" id="aiQuick" type="button" aria-pressed="true"><b>Quick</b><small>Search, add and remind</small><small>Qwen 2.5 · 1.12 GB</small></button>
+      <button class="ai-mode" id="aiPlan" type="button" aria-pressed="false"><b>Plan</b><small>Schedule and move items</small><small>Qwen 3.5 · 2.74 GB</small></button>
+    </div>
+    <div class="ai-row"><span id="aiModel" class="quiet"></span><button class="button primary" type="button" id="aiDownload">Download</button></div>
+    <details id="aiFiles">
+      <summary>Manage local models</summary>
+      <p class="quiet">Use the matching Q4_K_M file directly for this session. Only verified models are accepted. TwIL-8B Balanced is for non-commercial use.</p>
+      <div class="ai-row">
+        <button class="button" id="aiChoose" type="button">Choose GGUF</button>
+        <button class="button" id="aiTwil" type="button">Use local TwIL</button>
+        <button class="button" id="aiRemove" type="button" hidden>Remove download</button>
+      </div>
+    </details>
+    <form id="aiForm" hidden>
+      <label for="aiQuestion" class="field-label" id="aiDate"></label>
+      <textarea class="field" id="aiQuestion" required maxlength="600" rows="3" spellcheck="false" autocomplete="off"></textarea>
+      <div class="ai-row"><p class="quiet" id="aiHint"></p><button type="submit" class="button primary" id="aiAsk">Ask</button></div>
+    </form>
+    <p role="status" id="aiStatus" class="quiet"></p>
+    <div id="aiResult"></div>
+    <div class="form-actions">
+      <button type="button" class="button" id="aiOff">Turn off AI</button>
+      <button type="button" class="button" id="aiCancel" hidden>Cancel</button>
+      <button type="button" class="button primary" id="aiSave" hidden>Confirm changes</button>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -652,7 +711,7 @@
         const data=JSON.stringify({app:'Notefurl',version:2,exportedAt:new Date().toISOString(),entries,reminders},null,desktop?0:2);
         exportDownload(data,'application/json','json','notefurl-backup','Backup saved.');
       });
-      const csvCell=(value)=>'"'+String(value??'').replace(/"/g,'""')+'"';
+      const csvCell=(value)=>'"'+String(value??'').replace(/^(?=\s*[=+@-]|[\t\r\n])/,"'").replace(/"/g,'""')+'"';
       $('csvBtn').addEventListener('click',()=>{
         const lines=[['Date','Time','Category','Activity'].map(csvCell).join(',')];
         entries.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)).forEach(e=>lines.push([e.date,e.time,e.category,e.text].map(csvCell).join(',')));
@@ -849,6 +908,156 @@
         }
       }
 
+      function setupAssistant() {
+        const pref='notefurl.localAI';
+        let mode;
+        try { mode=localStorage.getItem(pref); } catch { return; }
+        let enabled=['quick','plan'].includes(mode);
+        if (!enabled) mode='quick';
+        let revision=0, token=null, busy=false, saving=false;
+        const call=(action,value)=>desktop.ai(action,mode,value);
+        const status=message=>{ $('aiStatus').textContent=message; };
+        desktop.onAIProgress(message=>{if (busy && enabled) status(message);});
+        function reset() {
+          token=null;
+          $('aiSave').hidden=true;
+          $('aiCancel').hidden=!busy;
+          $('aiResult').replaceChildren();
+          status('');
+        }
+        function lock(active) {
+          busy=active;
+          for (const id of ['aiQuick','aiPlan','aiDownload','aiChoose','aiRemove','aiTwil','aiQuestion','aiAsk','aiSave'])
+            $(id).disabled=active;
+          $('aiClose').disabled=$('aiOff').disabled=saving;
+          $('aiCancel').hidden=saving || (!active && !token);
+        }
+        function indicate() {
+          $('aiSwitch').hidden=false;
+          $('aiEnabled').checked=enabled;
+          $('openAI').hidden=!enabled;
+        }
+        function stop() {
+          revision++;
+          lock(false);
+          reset();
+          call('cancel').catch(()=>{});
+        }
+        function off() {
+          stop();
+          enabled=false;
+          mode='quick';
+          localStorage.removeItem(pref);
+          indicate();
+          call('off').catch(()=>{});
+          $('aiDialog').close();
+        }
+        function showModel(state) {
+          const ready=state.ready && state.engine;
+          const plan=mode!=='quick';
+          $('aiQuick').setAttribute('aria-pressed',String(!plan));
+          $('aiPlan').setAttribute('aria-pressed',String(plan));
+          const name=mode==='twil'?'Plan · TwIL 8B':plan?'Qwen 3.5 4B':'Qwen 2.5 1.5B';
+          const parts=[];
+          if (!state.ready && mode!=='twil') parts.push('model from Hugging Face');
+          if (!state.engine) parts.push('llama.cpp from GitHub (up to 26 MB)');
+          $('aiModel').textContent=ready ? name+' · Ready offline' : name+' · '+(parts.length?'Download '+parts.join(' and '):'Choose a local file');
+          $('aiDownload').hidden=!parts.length;
+          $('aiDownload').textContent=state.ready || mode==='twil'?'Get engine':'Download';
+          $('aiRemove').hidden=!state.ready;
+          $('aiRemove').textContent=state.local?'Disconnect file':'Remove download';
+          $('aiForm').hidden=!ready;
+          $('aiDate').textContent='Selected day · '+fmtDate(selectedDate,{day:'numeric',month:'long',year:'numeric'});
+          $('aiQuestion').placeholder=plan?'Schedule three study sessions next week, skipping Friday.':'How many days did I practice SQL this month?';
+          $('aiHint').textContent=plan?'Name the item to move. Only matching start times are flagged.':'Try “Add SQL practice tomorrow” or ask about past entries.';
+        }
+        async function perform(action,value) {
+          if (!enabled || busy) return;
+          const current=++revision;
+          saving=action==='confirm';
+          lock(true);
+          reset();
+          status(saving?'Saving…':'Working…');
+          try {
+            const response=await call(action,value);
+            if (current!==revision) return;
+            if (response.error) {
+              const state=await call('status');
+              if (current===revision) {
+                if (!state.error) showModel(state);
+                status(response.error);
+              }
+              return;
+            }
+            if (action==='confirm') {
+              ({entries,reminders}=response.records);
+              $('aiDialog').close();
+              $('categoryFilter').value='';
+              chooseDate(response.focus);
+              toast('Calendar updated.');
+            } else if (action==='ask') {
+              status(response.summary);
+              for (const [list,cls] of [[response.warnings||[],'conflict'],[response.lines,'']]) {
+                for (const line of list) {
+                  const row=document.createElement('p');
+                  row.textContent=line;
+                  row.className=cls;
+                  $('aiResult').append(row);
+                }
+              }
+              token=response.token;
+              $('aiSave').hidden=!token;
+            } else {
+              status('');
+              showModel(response);
+            }
+          } catch {status('Ask Notefurl could not complete this request.');}
+          finally {if(current===revision){saving=false;lock(false);}}
+        }
+        function select(next) {
+          mode=next;
+          if (mode!=='twil') localStorage.setItem(pref,mode);
+          perform('status');
+        }
+        function open() {
+          $('aiForm').hidden=true;
+          $('aiDialog').showModal();
+          perform('on');
+        }
+        $('aiEnabled').onchange=()=>{
+          if (!$('aiEnabled').checked) return off();
+          enabled=true;
+          localStorage.setItem(pref,mode);
+          indicate();
+          $('dataDialog').close();
+          open();
+        };
+        $('openAI').onclick=open;
+        $('aiQuick').onclick=()=>select('quick');
+        $('aiPlan').onclick=()=>select('plan');
+        $('aiOff').onclick=off;
+        $('aiCancel').onclick=stop;
+        $('aiDownload').onclick=()=>perform('download');
+        $('aiChoose').onclick=()=>perform('choose');
+        $('aiTwil').onclick=()=>{mode='twil';perform('choose');};
+        $('aiRemove').onclick=()=>{
+          if ($('aiRemove').textContent==='Disconnect file' || confirm('Delete this downloaded model from Notefurl? Your calendar will stay intact.')) perform('remove');
+        };
+        $('aiForm').onsubmit=event=>{
+          event.preventDefault();
+          perform('ask',{question:$('aiQuestion').value.trim(),selected:selectedDate});
+        };
+        $('aiQuestion').oninput=reset;
+        $('aiSave').onclick=()=>{if(token)perform('confirm',token);};
+        $('aiDialog').oncancel=event=>{if(saving)event.preventDefault();};
+        $('aiDialog').onclose=()=>{
+          stop();
+          $('aiQuestion').value='';
+          $('aiFiles').open=false;
+        };
+        indicate();
+      }
+
       applyTheme();
       if(desktop){
         desktop.onReminders(titles=>{
@@ -877,6 +1086,7 @@
       $('heroToday').textContent = fmtDate(lastRenderedDay, {weekday:'long', day:'numeric', month:'long'});
       clearReminderEdit();render();
       app.inert = false;
+      if (desktop?.ai) setupAssistant();
       if(!desktop){checkReminders();setInterval(checkReminders,15000);}
       setInterval(updateClock,15_000);
       window.addEventListener('focus',updateClock);
