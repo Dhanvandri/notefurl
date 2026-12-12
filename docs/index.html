@@ -3,93 +3,226 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Notefurl is an offline work journal for Windows, macOS, and Linux. Log what you did each day, find past notes, and set reminders.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-ya9LwlycskdgC2O/rTNSJNQEnGNxxRFiTxfc+kMM8TM='; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#f5f0e6">
-  <title>Notefurl · Keep track of your work</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #252921; background: #f5f0e6; --green: #285142; --line: #d6cfbd; }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; }
-    a { color: var(--green); text-underline-offset: .24em; }
-    a:focus-visible { outline: 3px solid #9b511a; outline-offset: 5px; }
-    header, main, footer { width: min(1080px, calc(100% - 3rem)); margin-inline: auto; }
-    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
-    header { border-bottom: 1px solid var(--line); }
-    .brand { font: 700 1.35rem Georgia, serif; letter-spacing: -.02em; }
-    .hero { display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 5rem); padding-block: clamp(3rem, 10vw, 8rem); }
-    h1, h2, .entry { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
-    h1 { margin: 0; color: #233d32; font-size: clamp(3.25rem, 8vw, 6.6rem); line-height: .96; letter-spacing: -.07em; }
-    .intro { max-width: 35ch; margin-block: 1.6rem 1.9rem; color: #414b40; font-size: 1.12rem; line-height: 1.65; }
-    .button { display: inline-block; background: var(--green); color: #fff; padding: .85em 1.2em; border-radius: .45em; text-decoration: none; font-weight: 650; }
-    #downloads { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); }
-    .download-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1rem; margin: 1.25rem 0; padding: 0; list-style: none; }
-    .download-list a { display: flex; flex-direction: column; justify-content: center; gap: .2rem; min-height: 5rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .45rem; background: #fffcf4; }
-    .download-list a:hover { border-color: var(--green); }
-    #downloads details { margin-block: 1rem; }
-    #downloads summary { cursor: pointer; }
-    #downloads code { overflow-wrap: anywhere; }
-    .download-list .format { color: #414b40; font-size: .9rem; }
-    .button:hover { background: #1d4033; }
-    .paper { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: .7rem; background: #fffcf4; box-shadow: 0 1.2rem 3rem #3c392416; }
-    figcaption { padding: 1.25rem 1.65rem; color: var(--green); font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
-    blockquote { margin: 0; padding: clamp(1.65rem, 5vw, 3.1rem); background: repeating-linear-gradient(transparent 0 38px, #eee7d9 38px 39px); }
-    .entry { margin: 0; color: #38372e; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 39px; }
-    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); }
-    h2 { color: #233d32; font-size: 1.5rem; margin: .2rem 0 .5rem; }
-    .features p, footer { color: #414b40; font-size: .95rem; line-height: 1.55; }
-    .features p { margin: 0; }
-    footer { border-top: 1px solid var(--line); }
-    @media (max-width: 720px) { .hero, .features { grid-template-columns: 1fr; } .hero { padding-block: 3rem; } }
-  </style>
+  <meta name="theme-color" content="#0A0A0F">
+  <meta name="description" content="Notefurl is an offline work journal for Windows, macOS and Linux. Find calendar notes, set reminders and use optional on-device AI. No account needed.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; font-src https://cdn.jsdelivr.net; img-src 'self' data:">
+  <title>Notefurl — Keep track of your work.</title>
+  <link rel="canonical" href="https://dhanvandri.github.io/notefurl/">
+  <meta property="og:title" content="Notefurl — Keep track of your work.">
+  <meta property="og:description" content="An offline calendar for daily notes and reminders. Free for Windows, macOS and Linux.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dhanvandri.github.io/notefurl/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Dhanvandri/notefurl/v2.4.0/build/icon.png">
+  <meta property="og:image:alt" content="Notefurl desktop app icon">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Notefurl — Keep track of your work.">
+  <meta name="twitter:description" content="An offline calendar for daily notes and reminders. No account required.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/Dhanvandri/notefurl/v2.4.0/build/icon.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230a0a0f'/%3E%3Cpath d='M20 6v28M8 13l24 14M8 27l24-14' stroke='%23c5adff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/fontsource/fonts/space-grotesk:vf@latest/latin-wght-normal.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/fontsource/fonts/instrument-serif@latest/latin-400-italic.woff2">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./main.js"></script>
+  <script defer fetchpriority="low" src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script>
+  <script defer fetchpriority="low" src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" crossorigin="anonymous" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh"></script>
+  <script defer fetchpriority="low" src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" crossorigin="anonymous" integrity="sha384-kdY9hFBPoAPpxcrLihsO3APivFOxtQwSeYdzFD5CIIfLurwhdMrEHhkQxZJDkxgk"></script>
 </head>
 <body>
-  <header>
-    <span class="brand">Notefurl</span>
-    <a href="https://github.com/Dhanvandri/notefurl">View on GitHub</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 40 40">
+      <path d="M20 4v32M6.14 12l27.72 16M6.14 28l27.72-16" stroke-width="6.4"/>
+    </symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 1 1 1h14q1 0 1-1v-4"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M18.5 10a6.5 6.5 0 0 0-13 0c0 4-2.5 5.5-2.5 7q0 1 1.5 1h15q1.5 0 1.5-1c0-1.5-2.5-3-2.5-7ZM10 21a3 3 0 0 0 4 0M12 2v1"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="windows" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M2 2h9.3v9.3H2zm10.7 0H22v9.3h-9.3zM2 12.7h9.3V22H2zm10.7 0H22V22h-9.3z"/></symbol>
+    <symbol id="mac" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M16.9 1c.1 2.4-1.8 5-4.5 5.1C12 3.8 14.5 1.2 16.9 1Zm3.7 7.6c-3.3 2.1-3.1 6.9.5 8.4-1 2.4-3 6-5 6-1.4 0-2.2-.9-3.9-.9-1.8 0-2.7.9-4 .9C5.3 23 2 16.7 2 12.5c0-3.6 2.4-6.3 5.7-6.3 1.6 0 3.1 1.1 4.2 1.1 1.3 0 2.8-1.1 4.6-1.1 1.6 0 3.2.7 4.1 2.4Z"/></symbol>
+    <symbol id="linux" viewBox="0 0 24 24">
+      <path fill="currentColor" fill-rule="evenodd" stroke="none" d="M12 1C8 1 7 4 7 8c0 3-5 6-4 10l-1 3 6 2 2-1h4l2 1 6-2-1-3c1-4-4-7-4-10 0-4-1-7-5-7Zm0 7c-1 0-2 1-2 1l2 1 2-1s-1-1-2-1Zm-2.5 2.2L12 12l2.5-1.8C15 13 19 16 16 19c-2 2-6 2-8 0-3-3 1-6 1.5-8.8ZM9 6.5a1 1 0 1 0 2 0 1 1 0 1 0-2 0Zm4 0a1 1 0 1 0 2 0 1 1 0 1 0-2 0Z"/>
+    </symbol>
+  </svg>
+
+  <header class="wrap masthead" id="top">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Notefurl</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/Dhanvandri/notefurl">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
+    </nav>
+    <a class="download-nav magnetic" href="#downloads"><svg aria-hidden="true"><use href="#download"/></svg>Download</a>
   </header>
-  <main>
+
+  <main id="main">
     <section class="hero" aria-labelledby="headline">
-      <div>
-        <h1 id="headline">Keep track of your work.</h1>
-        <p class="intro">Log what you finished, what held you up, and what needs a follow-up. Find your notes by date when it’s time for a status update or a review. Your notes stay on your device.</p>
-        <a class="button" href="#downloads">Download Notefurl</a>
+      <div class="atmosphere" aria-hidden="true"><div class="mesh"></div><div class="drift"></div></div>
+      <div class="wrap hero-layout">
+        <div class="intro">
+          <h1 id="headline" aria-label="Keep track of your work.">
+            <span class="line" aria-hidden="true"><span>Keep</span> <span>track</span></span>
+            <span class="line" aria-hidden="true"><span>of</span> <span>your</span> <em>work.</em></span>
+          </h1>
+          <p>An offline calendar for daily notes and reminders. Your data stays on your device. No account required.</p>
+          <div class="actions">
+            <a class="primary magnetic" href="#downloads" id="primary"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Notefurl</span></a>
+            <a class="all" href="#downloads">All platforms <svg aria-hidden="true"><use href="#down"/></svg></a>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="calendar glass" id="hero-calendar" role="group" aria-label="Interactive work calendar preview"></div>
+          <div class="toast visible" id="notification">
+            <span class="bell"><svg aria-hidden="true"><use href="#bell"/></svg></span>
+            <div><strong>Team sync</strong><span>Tomorrow, 9:00 AM</span></div>
+            <button aria-label="Dismiss reminder preview"><svg aria-hidden="true"><use href="#close"/></svg></button>
+          </div>
+        </div>
       </div>
-      <figure class="paper">
-        <figcaption>Example work note</figcaption>
-        <blockquote><p class="entry">“Finished the weekly report, fixed a handoff issue, and noted what I need to follow up on tomorrow.”</p></blockquote>
-      </figure>
+      <div class="wrap hero-foot">
+        <a href="#features"><svg aria-hidden="true"><use href="#down"/></svg>Scroll to explore</a>
+        <button id="motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause motion</span></button>
+      </div>
     </section>
-    <section id="downloads" aria-labelledby="download-heading">
-      <h2 id="download-heading">Download Notefurl 2.4.0</h2>
-      <ul class="download-list" role="list">
-        <li><a href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/Notefurl-2.4.0-win-x64.exe"><strong>Windows x64</strong><span class="format">Download .exe</span></a></li>
-        <li><a href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/Notefurl-2.4.0-mac-arm64.dmg"><strong>macOS Apple silicon</strong><span class="format">Download .dmg</span></a></li>
-        <li><a href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/Notefurl-2.4.0-mac-x64.dmg"><strong>macOS Intel</strong><span class="format">Download .dmg</span></a></li>
-        <li><a href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/Notefurl-2.4.0-linux-x86_64.AppImage"><strong>Linux x64</strong><span class="format">Download .AppImage</span></a></li>
-      </ul>
-      <h3>Optional AI and local security</h3>
-      <p>Ask Notefurl is off by default. It runs on your device after setup. AI can make mistakes or follow hidden instructions in pasted text or calendar content. Check every proposed change before confirming it.</p>
-      <p>Notefurl does not encrypt calendar files, backups or temporary AI prompts. Someone with access to your unlocked account could read or change your data. A compromised device could also let someone tamper with the app or model. Lock your device and keep backups private.</p>
-      <p>Updating? Quit Notefurl, then install the new build over your current app. On Linux, replace the old AppImage. Your saved entries and reminders carry over.</p>
-      <p>On a Mac, check <strong>Apple menu → About This Mac</strong> for your chip or processor.</p>
-      <details>
-        <summary>Verify your installer</summary>
-        <p>Compute the file’s SHA-256 hash using the command for your operating system. Replace <var>filename</var> with the installer’s name and compare the result with the <a href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/SHA256SUMS.txt">published checksums</a>.</p>
-        <ul>
-          <li>Windows PowerShell <code>Get-FileHash -Algorithm SHA256 "filename"</code></li>
-          <li>macOS <code>shasum -a 256 "filename"</code></li>
-          <li>Linux <code>sha256sum "filename"</code></li>
+
+    <section class="finder scene" id="features" aria-labelledby="find-title">
+      <div class="wrap split sticky">
+        <div class="copy">
+          <h2 id="find-title">Find notes<br> by <em>date.</em></h2>
+          <p>Pull up what you finished, what held you up, and what needs a follow-up before your next review.</p>
+          <label class="query">
+            <svg aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" aria-label="Search journal entries in the displayed month" placeholder="Search your journal" maxlength="100" autocomplete="off">
+          </label>
+          <div class="filters" role="group" aria-label="Filter by category"></div>
+          <p id="matches" role="status"></p>
+        </div>
+        <div class="calendar glass" id="archive" role="group" aria-label="Searchable work calendar"></div>
+      </div>
+    </section>
+
+    <section class="scene reminders" aria-labelledby="remind-title">
+      <div class="wrap">
+        <div class="reminder-copy">
+          <h2 id="remind-title">Remember<br> what’s <em>next.</em></h2>
+          <p>See the next seven days at a glance. Pick a day and try a repeat schedule. Desktop alerts run while Notefurl is open, even when minimized.</p>
+        </div>
+        <div class="agenda glass">
+          <div class="schedule">
+            <h3><span class="bell"><svg aria-hidden="true"><use href="#bell"/></svg></span>Project review</h3>
+            <fieldset>
+              <legend class="sr">Reminder schedule</legend>
+              <label><input type="radio" name="repeat" value="once" checked>One-time</label>
+              <label><input type="radio" name="repeat" value="daily">Daily</label>
+              <label><input type="radio" name="repeat" value="weekly">Weekly</label>
+            </fieldset>
+          </div>
+          <div class="week" role="group" aria-label="Next seven days"></div>
+          <p role="status" id="repeat-preview"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene diary" aria-labelledby="diary-title">
+      <div class="wrap split">
+        <div class="copy">
+          <h2 id="diary-title">A modern<br> <em>diary.</em></h2>
+          <div class="journal" aria-live="polite" aria-atomic="true">
+            <h3></h3>
+            <blockquote></blockquote>
+          </div>
+        </div>
+        <div class="calendar glass" id="personal" role="group" aria-label="Personal diary calendar"></div>
+      </div>
+    </section>
+
+    <section class="scene privacy" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <div class="split">
+          <div class="copy">
+            <h2 id="privacy-title">Private by<br> <em>design.</em></h2>
+            <p>Your calendar lives on your computer. Write offline, without an account. Even optional AI processes your questions on your device.</p>
+          </div>
+          <div class="device" role="img" aria-label="Notes, reminders and optional AI run inside your computer. Calendar data stays local.">
+            <div class="screen" aria-hidden="true">
+              <div class="sources">
+                <span>Notes</span><span>Reminders</span><span>Optional AI</span>
+              </div>
+              <svg viewBox="0 0 360 70" preserveAspectRatio="none">
+                <path d="M60 0v12q0 22 22 22h76q22 0 22 22v14M300 0v12q0 22-22 22h-76q-22 0-22 22v14M180 0v70"/>
+                <circle cx="60" cy="0" r="3"/><circle cx="180" cy="0" r="3"/><circle cx="300" cy="0" r="3"/>
+              </svg>
+              <b><svg><use href="#mark"/></svg>Local storage</b>
+            </div>
+          </div>
+        </div>
+        <div class="disclosure">
+          <h3>Optional AI and local security</h3>
+          <p>Ask Notefurl is off by default. It runs on your device after setup. AI can make mistakes or follow hidden instructions in pasted text or calendar content. Check every proposed change before confirming it.</p>
+          <p>Notefurl does not encrypt calendar files, backups or temporary AI prompts. Someone with access to your unlocked account could read or change your data. A compromised device could also let someone tamper with the app or model. Lock your device and keep backups private.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene downloads" id="downloads" aria-labelledby="download-title">
+      <div class="wrap">
+        <h2 id="download-title">Download <em>2.4.0</em></h2>
+        <ul class="platforms" role="list">
+          <li><a class="glass" data-os="windows" href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/Notefurl-2.4.0-win-x64.exe">
+            <svg aria-hidden="true"><use href="#windows"/></svg><strong>Windows x64</strong><span>Download .exe <svg aria-hidden="true"><use href="#download"/></svg></span>
+          </a></li>
+          <li><a class="glass" data-os="mac" data-chip="arm" href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/Notefurl-2.4.0-mac-arm64.dmg">
+            <svg aria-hidden="true"><use href="#mac"/></svg><strong>macOS Apple Silicon</strong><span>Download .dmg <svg aria-hidden="true"><use href="#download"/></svg></span>
+          </a></li>
+          <li><a class="glass" data-os="mac" data-chip="x86" href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/Notefurl-2.4.0-mac-x64.dmg">
+            <svg aria-hidden="true"><use href="#mac"/></svg><strong>macOS Intel</strong><span>Download .dmg <svg aria-hidden="true"><use href="#download"/></svg></span>
+          </a></li>
+          <li><a class="glass" data-os="linux" href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/Notefurl-2.4.0-linux-x86_64.AppImage">
+            <svg aria-hidden="true"><use href="#linux"/></svg><strong>Linux x64</strong><span>Download .AppImage <svg aria-hidden="true"><use href="#download"/></svg></span>
+          </a></li>
         </ul>
-      </details>
-      <p>The Windows installer is unsigned and the macOS disk images lack Apple notarization. <a href="https://github.com/Dhanvandri/notefurl/releases/tag/v2.4.0">Release notes and installation details</a></p>
-    </section>
-    <section class="features" aria-label="Notefurl features">
-      <div><h2>Find your notes by date</h2><p>Preview color-coded activities on the calendar, filter by category, or search your journal.</p></div>
-      <div><h2>Remember what’s next</h2><p>See the next seven days of reminders and set one-time, daily, or weekly alerts.</p></div>
-      <div><h2>A modern way to keep a diary</h2><p>Use the same calendar to write about your life outside work. Notefurl works offline without an account.</p></div>
+        <div class="instructions">
+          <div>
+            <p>Updating? Quit Notefurl, then install the new build over your current app. On Linux, replace the old AppImage. Your saved entries and reminders carry over.</p>
+            <p>On a Mac, check <strong>Apple menu → About This Mac</strong> for your chip or processor.</p>
+          </div>
+          <div>
+            <p>The Windows installer is unsigned and the macOS disk images lack Apple notarization. <a href="https://github.com/Dhanvandri/notefurl/releases/tag/v2.4.0">Release notes and installation details</a></p>
+            <details>
+              <summary>Verify your installer</summary>
+              <p>Compute the file’s SHA-256 hash using the command for your operating system. Replace <var>filename</var> with the installer’s name and compare the result with the <a href="https://github.com/Dhanvandri/notefurl/releases/download/v2.4.0/SHA256SUMS.txt">published checksums</a>.</p>
+              <ul>
+                <li>Windows PowerShell <code>Get-FileHash -Algorithm SHA256 "filename"</code></li>
+                <li>macOS <code>shasum -a 256 "filename"</code></li>
+                <li>Linux <code>sha256sum "filename"</code></li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
-  <footer><span>Windows · macOS · Linux</span><a href="https://github.com/Dhanvandri/notefurl/releases/tag/v2.4.0">GitHub Release</a></footer>
+  <footer class="wrap">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Notefurl</a>
+    <a href="https://github.com/Dhanvandri/notefurl">View on GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
+  </footer>
+
+  <template id="calendar-ui">
+    <div class="toolbar">
+      <h3></h3>
+      <button class="go-today">Today</button>
+      <button class="prev" aria-label="Previous month"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <button class="next" aria-label="Next month"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+    </div>
+    <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="days" role="group" aria-label="Choose a date. Use arrow keys to move by day or week."></div>
+    <dialog aria-label="Day preview">
+      <button aria-label="Close day preview" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+      <h3></h3>
+      <div class="entries"></div>
+    </dialog>
+  </template>
 </body>
 </html>
