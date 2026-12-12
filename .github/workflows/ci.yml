@@ -76,6 +76,9 @@ jobs:
         if: runner.os != 'Linux'
         run: npm run smoke
       - name: Package Notefurl
+        env:
+          # The Mac target uses ad hoc identity "-" on ephemeral runners with no signing credentials.
+          CSC_FOR_PULL_REQUEST: ${{ runner.os == 'macOS' && github.event_name == 'pull_request' }}
         run: npm run dist -- --${{ matrix.arch }}
       - name: Test installed Windows package
         if: runner.os == 'Windows'
