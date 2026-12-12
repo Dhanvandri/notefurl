@@ -113,9 +113,13 @@ async function openStore(file) {
     read() {
       return current && { entries: current.entries, reminders: current.reminders };
     },
-    save(data) {
+    save(data, expected) {
       const records = validateRecords(data);
       return enqueue(async () => {
+        // Compare inside the same serialized operation as the write.
+        if (expected !== undefined && expected !== JSON.stringify(current && {entries:current.entries, reminders:current.reminders})) {
+          throw Error('Calendar changed. Ask again.');
+        }
         const next = { version: 1, ...records, fired: current?.fired ?? {} };
         await writeState(file, next);
         current = next;
@@ -141,4 +145,4 @@ async function openStore(file) {
   };
 }
 
-module.exports = { openStore };
+module.exports = { openStore, validDate, validTime };
