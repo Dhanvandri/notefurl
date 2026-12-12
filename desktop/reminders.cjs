@@ -55,4 +55,4 @@ function dueReminders(reminders, fired, now, lastCheck) {
   return due.sort((a, b) => a.at - b.at);
 }
 
-module.exports = { DAY, dueReminders };
+module.exports = { DAY, dueReminders, occursOn, dateKey };

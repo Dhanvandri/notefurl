@@ -48,20 +48,67 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npm audit
       - run: npm test
       - name: Test Electron on Linux
         if: runner.os == 'Linux'
-        run: xvfb-run -a npm run smoke -- --no-sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libfuse2t64
+          # Allow Electron to create its sandbox on the temporary Ubuntu runner.
+          sudo apparmor_parser -r <<EOF
+          profile notefurl-source "$GITHUB_WORKSPACE/node_modules/electron/dist/electron" flags=(unconfined) {
+            userns,
+          }
+          profile notefurl-appimage "/tmp/.mount_Notefu*/notefurl-desktop" flags=(unconfined) {
+            userns,
+          }
+          EOF
+          xvfb-run -a npm run smoke
       - name: Test Electron on Windows and macOS
         if: runner.os != 'Linux'
         run: npm run smoke
       - name: Package Notefurl
+        env:
+          # The Mac target uses ad hoc identity "-" on ephemeral runners with no signing credentials.
+          CSC_FOR_PULL_REQUEST: ${{ runner.os == 'macOS' && github.event_name == 'pull_request' }}
         run: npm run dist -- --${{ matrix.arch }}
+      - name: Test installed Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $file = (Get-ChildItem dist/*.exe).FullName
+          $target = Join-Path $env:RUNNER_TEMP 'Notefurl'
+          $p = Start-Process -FilePath $file -ArgumentList '/S', "/D=$target" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Install failed' }
+          $bin = "$target/Notefurl.exe"
+          if (!(Test-Path $bin)) { $bin = "$env:LOCALAPPDATA/Programs/notefurl-desktop/Notefurl.exe" }
+          node tests/packaged-startup.mjs $bin $file ${{ matrix.arch }}
+      - name: Check macOS image, signature and packaged startup
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil verify dist/*.dmg
+          mount="$RUNNER_TEMP/volume"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" dist/*.dmg
+          trap 'hdiutil detach "$mount"' EXIT
+          ditto "$mount/Notefurl.app" "$RUNNER_TEMP/Notefurl.app"
+          codesign --verify --deep --strict "$RUNNER_TEMP/Notefurl.app"
+          bin="$RUNNER_TEMP/Notefurl.app/Contents/MacOS/Notefurl"
+          arch=${{ matrix.arch }}
+          lipo "$bin" -verify_arch "${arch/x64/x86_64}"
+          node tests/packaged-startup.mjs "$bin" dist/*.dmg "$arch"
+      - name: Test sandboxed Linux AppImage
+        if: runner.os == 'Linux'
+        run: |
+          chmod +x dist/*.AppImage
+          xvfb-run -a node tests/packaged-startup.mjs dist/*.AppImage dist/*.AppImage ${{ matrix.arch }}
       - name: Upload installer
         uses: actions/upload-artifact@v6
         with:
@@ -69,9 +116,30 @@ jobs:
           path: dist/*${{ matrix.artifact }}
           if-no-files-found: error
 
+  scan:
+    name: Scan tested installers
+    needs: desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Notefurl-*
+          path: installers
+          merge-multiple: true
+      - name: Check all four installers with ClamAV
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam
+          sudo freshclam
+          test "$(find installers -type f | wc -l)" -eq 4
+          sha256sum installers/*
+          clamscan --max-filesize=500M --max-scansize=1500M -r installers
+
   release:
     name: Publish Notefurl release
-    needs: desktop
+    needs: scan
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-24.04
     permissions:
@@ -104,15 +172,15 @@ jobs:
           sha256sum "${installers[@]}" > SHA256SUMS.txt
           gh release create "v$version" "${installers[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Notefurl $version" --notes-file - <<'RELEASE_NOTES'
-          ## Redesigned activity calendar
+          ## Ask Notefurl
 
-          - A softly animated orbital header, a new day and night palette, and color-coded activity previews on the calendar.
-          - A day panel with journal and reminder tabs, category filtering, keyboard navigation, and quick capture.
-          - **Coming up** shows the next occurrence of reminders scheduled within seven days. **Auto** switches at 6 a.m. and 6 p.m. local time.
+          Enable optional local AI under Data → Ask Notefurl. Quick helps find or add activities and reminders. Plan can propose moving named items. Models and the engine download separately. AI starts off by default.
+
+          AI can make mistakes or follow hidden instructions in pasted text. Review each change before confirming it. Notefurl does not encrypt calendar files, backups or temporary AI prompts. Someone with access to your unlocked account could read or change your data. Lock your device and keep backups private.
 
           ## Update your installation
 
           Quit Notefurl and replace the installed app with the build for your platform. On Linux, replace the old AppImage and mark the new file executable. Existing Daybook and Notefurl activities, reminders, and JSON backups remain compatible. Compare your download against `SHA256SUMS.txt`.
 
-          The Windows installer is unsigned. The macOS builds are ad hoc signed and lack Apple notarization.
+          Linux requires FUSE and permission to create sandbox user namespaces. The Windows installer is unsigned. The macOS builds are ad hoc signed and lack Apple notarization.
           RELEASE_NOTES

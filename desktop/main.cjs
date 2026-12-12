@@ -19,6 +19,7 @@ protocol.registerSchemesAsPrivileged([
 
 let mainWindow;
 let store;
+let assistant;
 let lastCheck;
 let checkInProgress = false;
 let reminderTimer;
@@ -52,11 +53,13 @@ async function createWindow() {
     },
   });
   mainWindow = window;
+  window.webContents.on('did-start-loading', () => assistant?.disable());
+  window.webContents.on('render-process-gone', () => assistant?.disable());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-frame-navigate', (event) => event.preventDefault());
   window.webContents.on('will-attach-webview', (event) => event.preventDefault());
   window.once('ready-to-show', () => window.show());
-  window.on('closed', () => { if (mainWindow === window) mainWindow = null; });
+  window.on('closed', () => { if (mainWindow === window) { assistant?.disable(); mainWindow = null; } });
   await window.loadURL(APP_URL);
 }
 
@@ -159,6 +162,7 @@ if (!app.requestSingleInstanceLock()) {
     if (!store || closing) return;
     event.preventDefault();
     closing = true;
+    assistant?.disable();
     clearInterval(reminderTimer);
     store.flush().then(() => app.quit());
   });
@@ -167,12 +171,40 @@ if (!app.requestSingleInstanceLock()) {
     if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
     const html = await readFile(path.join(__dirname, '..', 'index.html'), 'utf8');
     store = await openStore(path.join(app.getPath('userData'), 'daybook-data.json'));
+    // Remove private temporary input left by a previous interrupted AI run.
+    const askDirectory = path.join(app.getPath('userData'), 'ask');
+    await require('./local-model.cjs').clearInterrupted(askDirectory).catch(() => {});
     registerPage(html);
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     session.defaultSession.setPermissionCheckHandler(() => false);
     handle('load', () => ({ records: store.read(), notifications: Notification.isSupported() }));
     handle('save', data => store.save(data));
     handle('export', exportFile);
+    handle('ai', async (action, mode, value) => {
+      if (!assistant) {
+        if (action !== 'on') return { error:'Ask Notefurl is off.' };
+        const { createAssistant } = require('./assistant.cjs');
+        const { localModels } = require('./local-model.cjs');
+        const choose = async () => {
+          const result = await dialog.showOpenDialog(mainWindow, {
+            title: 'Choose a supported model', properties: ['openFile'],
+            filters: [{name:'GGUF model', extensions:['gguf']}],
+          });
+          return result.canceled ? null : result.filePaths[0];
+        };
+        const progress = message => mainWindow?.webContents.send('notefurl:progress', message);
+        assistant = createAssistant(store, localModels(askDirectory, choose, progress));
+      }
+      try { return await assistant.handle(action, mode, value); }
+      catch (error) {
+        // Native errors can contain private paths or model output.
+        if (error.name==='AbortError') return {error:'Cancelled.'};
+        if (error.code !== undefined || error.signal || error.stderr !== undefined || error instanceof TypeError) return {error:action==='download'
+          ? 'Download failed. Check your connection and free space, then retry.'
+          : 'Could not finish this request. Check the model, available memory and free space.'};
+        return {error:error.message};
+      }
+    });
     await createWindow();
     checkReminders();
     reminderTimer = setInterval(checkReminders, 15_000);

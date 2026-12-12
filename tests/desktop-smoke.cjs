@@ -68,6 +68,22 @@ async function smoke() {
   await until(calendarReady, 'the activity calendar');
   assert.equal((await state()).entries[0].text, 'Caught up with an old friend. We talked for hours and forgot our coffee had gone cold.');
   assert.equal(await evaluate(() => typeof require), 'undefined');
+  assert.equal(await evaluate(()=>document.querySelector('#openAI').hidden),true);
+  await evaluate(()=>{
+    document.querySelector('#openData').click();
+    for (const id of ['deviceNotice', 'aiOptInNotice']) {
+      const notice = document.getElementById(id);
+      if (!notice?.checkVisibility() || !notice.textContent.trim()) throw Error('Missing notice: ' + id);
+    }
+    document.querySelector('#aiEnabled').click();
+  });
+  await until(()=>evaluate(()=>document.querySelector('#aiDialog').open &&
+    !document.querySelector('#aiDownload').disabled), 'opt-in without downloading');
+  assert.equal(await evaluate(()=>document.querySelector('#aiForm').hidden),true);
+  assert.equal(await evaluate(() => document.getElementById('aiNotice').checkVisibility()), true);
+  await evaluate(()=>document.querySelector('#aiOff').click());
+  assert.equal(await evaluate(()=>document.querySelector('#openAI').hidden),true);
+  assert.equal((await state()).entries.length,1);
   const colors = await evaluate(() => {
     const NativeDate = Date;
     const themes = [];
